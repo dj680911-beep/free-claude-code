@@ -29,36 +29,36 @@ const NULL_VALUE = "__FCC_NULL__";
 const VIEW_GROUPS = [
   {
     id: "providers",
-    label: "Providers",
-    title: "Providers",
+    label: "供應商",
+    title: "供應商",
     sections: ["runtime"],
     containerId: "providersSections",
   },
   {
     id: "model_config",
-    label: "Model Config",
-    title: "Model Config",
+    label: "模型設定",
+    title: "模型設定",
     sections: ["models", "web_tools"],
     containerId: "modelConfigSections",
   },
   {
     id: "messaging",
-    label: "Messaging",
-    title: "Messaging",
+    label: "訊息平台",
+    title: "訊息平台",
     sections: ["messaging", "voice"],
     containerId: "messagingSections",
   },
   {
     id: "integrations",
-    label: "Integrations",
-    title: "Integrations",
+    label: "整合",
+    title: "整合",
     sections: [],
     containerId: "view-integrations",
   },
   {
     id: "code",
-    label: "Code sessions",
-    title: "Code sessions",
+    label: "程式碼工作階段",
+    title: "程式碼工作階段",
     sections: [],
     containerId: "codeRoot",
   },
@@ -128,8 +128,8 @@ function renderStartup() {
     message.hidden = !visible;
     message.classList.toggle("startup-spinner", visible && messaging.state === "starting");
     message.classList.toggle("error", messaging?.state === "failed");
-    message.textContent = messaging?.state === "failed" ? messaging.message || "Messaging could not start." : messaging?.warning || "";
-    message.setAttribute("aria-label", messaging?.state === "starting" ? "Messaging is starting" : "Messaging status");
+    message.textContent = messaging?.state === "failed" ? messaging.message || "訊息平台無法啟動。" : messaging?.warning || "";
+    message.setAttribute("aria-label", messaging?.state === "starting" ? "訊息平台啟動中" : "訊息平台狀態");
   }
   if (!startup) return;
   document.querySelectorAll("[data-startup-provider]").forEach((button) => {
@@ -213,7 +213,7 @@ async function load({ providersOnly = false } = {}) {
   state.localStatusRequest = null;
   state.startupRequest?.controller.abort();
   state.startupRequest = null;
-  showMessage("Loading admin config");
+  showMessage("正在載入管理設定");
   const config = await api("/admin/api/config");
   if (request !== state.configRequest) return;
   config.custom_providers ||= [];
@@ -318,9 +318,9 @@ function renderProviders(providerStatus) {
   const container = byId("providerGroups");
   container.replaceChildren();
   [
-    ["oauth", "OAuth providers"],
-    ["cloud", "Cloud providers"],
-    ["local", "Local providers"],
+    ["oauth", "OAuth 供應商"],
+    ["cloud", "雲端供應商"],
+    ["local", "本機供應商"],
   ].forEach(([kind, label]) => {
     const group = document.createElement("section");
     group.className = "provider-strip";
@@ -329,10 +329,10 @@ function renderProviders(providerStatus) {
     heading.textContent = label;
     group.appendChild(heading);
     const subgroups = [
-      ["configured", kind === "oauth" ? "Connected" : "Configured"],
-      ["unconfigured", kind === "oauth" ? "Not connected" : "Not configured"],
+      ["configured", kind === "oauth" ? "已連線" : "已設定"],
+      ["unconfigured", kind === "oauth" ? "未連線" : "未設定"],
     ];
-    if (kind === "oauth") subgroups.unshift(["loading", "Checking account status"]);
+    if (kind === "oauth") subgroups.unshift(["loading", "正在檢查帳號狀態"]);
     subgroups.forEach(([subgroupId, subgroupLabel]) => {
       const subgroup = document.createElement("div");
       subgroup.dataset.providerSubgroup = subgroupId;
@@ -352,12 +352,12 @@ function renderProviders(providerStatus) {
   custom.className = "provider-strip";
   custom.dataset.providerGroup = "custom";
   const heading = document.createElement("h3");
-  heading.textContent = "Custom providers";
-  const add = authButton("Add provider", () => openCustomProviderDialog(), "primary-button");
+  heading.textContent = "自訂供應商";
+  const add = authButton("新增供應商", () => openCustomProviderDialog(), "primary-button");
   add.id = "addCustomProvider";
   add.disabled = !!state.config.custom_providers_locked;
   const empty = document.createElement("p");
-  empty.textContent = "No custom providers yet.";
+  empty.textContent = "尚未新增任何自訂供應商。";
   empty.hidden = state.config.custom_providers.length > 0;
   const grid = document.createElement("div");
   grid.className = "provider-grid";
@@ -417,7 +417,7 @@ function updateProviderCard(provider) {
   if (oauth) populateConnectedAccountActions(provider, status, actions);
   if (provider.kind === "custom" || provider.settings_keys?.length) {
     const edit = oauth || configured;
-    const settings = authButton(edit ? "Edit" : "Configure", () => openProviderDialog(provider.provider_id), edit ? "secondary-button" : "primary-button");
+    const settings = authButton(edit ? "編輯" : "設定", () => openProviderDialog(provider.provider_id), edit ? "secondary-button" : "primary-button");
     settings.dataset.providerSettings = "true";
     settings.setAttribute("aria-haspopup", "dialog");
     settings.setAttribute("aria-controls", "providerDialog");
@@ -440,7 +440,7 @@ function updateProviderCard(provider) {
 async function refreshProviderConfig() {
   if (!state.configRefreshRequired) return true;
   try { await load({ providersOnly: true }); return true; }
-  catch (error) { showMessage(`Could not reload settings: ${error.message}`, "error"); return false; }
+  catch (error) { showMessage(`無法重新載入設定：${error.message}`, "error"); return false; }
 }
 
 async function openProviderDialog(providerId) {
@@ -462,7 +462,7 @@ async function openProviderDialog(providerId) {
     if (shared.length) {
       const note = document.createElement("div");
       note.className = "field-description";
-      note.textContent = `Shared with ${shared.map(connectedAccountName).join(", ")}.`;
+      note.textContent = `與以下帳號共用：${shared.map(connectedAccountName).join("、")}。`;
       wrapper.appendChild(note);
     }
     fields.appendChild(wrapper);
@@ -479,9 +479,9 @@ async function openProviderDialog(providerId) {
 }
 
 const CUSTOM_LABELS = {
-  provider_default: "Provider default", openai_effort: "OpenAI effort", limited_effort: "Limited effort (low / medium / high)",
-  reasoning_object: "Reasoning object", thinking: "Thinking on/off", chat_template: "Chat-template thinking",
-  native_responses: "Native reasoning", messages_manual: "Token-budget thinking", messages_adaptive: "Adaptive thinking",
+  provider_default: "供應商預設", openai_effort: "OpenAI 推理強度", limited_effort: "有限推理強度（低／中／高）",
+  reasoning_object: "推理物件", thinking: "思考開／關", chat_template: "聊天範本思考",
+  native_responses: "原生推理", messages_manual: "Token 預算思考", messages_adaptive: "自適應思考",
 };
 
 async function openCustomProviderDialog(providerId = null) {
@@ -491,7 +491,7 @@ async function openCustomProviderDialog(providerId = null) {
   };
   state.providerId = providerId || "__custom_new__";
   state.customProvider = provider;
-  byId("providerDialogTitle").textContent = providerId ? provider.display_name : "Add provider";
+  byId("providerDialogTitle").textContent = providerId ? provider.display_name : "新增供應商";
   byId("providerMessage").textContent = "";
   byId("providerDialogCheck").hidden = true;
   renderProviderCheckMessage(byId("providerDialogAvailability"), null);
@@ -499,13 +499,13 @@ async function openCustomProviderDialog(providerId = null) {
   fields.replaceChildren();
   const formats = (state.config.custom_reasoning_formats || {})[provider.api_format] || ["provider_default"];
   const definitions = [
-    ["display_name", "Name", "string", [], ""],
-    ["base_url", "Base URL", "string", [], "Include the API path, for example https://gateway.example/v1."],
-    ["api_keys", "API keys", "api_key_list", [], "Key 1 is used. Leave the list empty for endpoints that do not require a key."],
-    ["api_format", "API format", "select", [["openai_chat", "Chat Completions"], ["openai_responses", "Responses"], ["anthropic_messages", "Anthropic Messages"]], "Select the API exposed by your endpoint."],
-    ["reasoning_format", "Reasoning format", "select", formats.map((value) => [value, CUSTOM_LABELS[value]]), "How FCC sends reasoning controls. Provider default leaves computation to the upstream."],
-    ["reasoning_history_format", "Reasoning history format", "select", [["reasoning_content", "reasoning_content"], ["reasoning", "reasoning"]], "How previous reasoning is sent to a Chat Completions endpoint."],
-    ["model_ids", "Model IDs", "textarea", [], "Optional, one upstream model ID per line. Leave empty to discover models automatically."],
+    ["display_name", "名稱", "string", [], ""],
+    ["base_url", "基礎網址", "string", [], "請包含 API 路徑，例如 https://gateway.example/v1。"],
+    ["api_keys", "API 金鑰", "api_key_list", [], "會使用金鑰 1。若端點不需要金鑰，清單留空即可。"],
+    ["api_format", "API 格式", "select", [["openai_chat", "Chat Completions"], ["openai_responses", "Responses"], ["anthropic_messages", "Anthropic Messages"]], "請選擇你的端點提供的 API。"],
+    ["reasoning_format", "推理格式", "select", formats.map((value) => [value, CUSTOM_LABELS[value]]), "FCC 傳送推理控制的方式。「供應商預設」會交由上游處理。"],
+    ["reasoning_history_format", "推理歷史格式", "select", [["reasoning_content", "reasoning_content"], ["reasoning", "reasoning"]], "先前的推理內容如何傳送到 Chat Completions 端點。"],
+    ["model_ids", "模型 ID", "textarea", [], "選填，每行一個上游模型 ID。留空則自動探索模型。"],
   ];
   for (const [key, label, type, options, description] of definitions) {
     fields.appendChild(renderField({ key, label, type, options: options.map(([value, label]) => ({value, label})), description,
@@ -527,11 +527,11 @@ async function openCustomProviderDialog(providerId = null) {
   const actions = byId("providerDialogActions");
   actions.replaceChildren();
   if (providerId && !state.config.custom_providers_locked) {
-    if (!provider.model_ids.length) actions.appendChild(authButton("Refresh models", (button) => testProvider(providerId, button), "secondary-button"));
-    actions.appendChild(authButton("Remove provider", () => apply(providerId, "delete"), "danger-button"));
+    if (!provider.model_ids.length) actions.appendChild(authButton("重新整理模型", (button) => testProvider(providerId, button), "secondary-button"));
+    actions.appendChild(authButton("移除供應商", () => apply(providerId, "delete"), "danger-button"));
     const modelConfig = document.createElement("a");
     modelConfig.href = "/admin/model_config";
-    modelConfig.textContent = "Model Config";
+    modelConfig.textContent = "模型設定";
     modelConfig.addEventListener("click", (event) => { event.preventDefault(); byId("providerDialog").close(); navigateToView("model_config"); });
     actions.appendChild(modelConfig);
   }
@@ -548,12 +548,12 @@ function renderProviderDialogActions(provider) {
   actions.replaceChildren();
   const oauth = provider.kind === "connected_account";
   if (!oauth && !provider.missing_configuration_keys.length) {
-    const button = authButton(provider.kind === "local" ? "Test" : "Refresh models", (target) => testProvider(provider.provider_id, target), "secondary-button");
+    const button = authButton(provider.kind === "local" ? "測試" : "重新整理模型", (target) => testProvider(provider.provider_id, target), "secondary-button");
     button.dataset.startupProvider = provider.provider_id;
     if (state.providerChecks.get(provider.provider_id)?.status === "checking") {
       button.dataset.operationBusy = "true";
       button.disabled = true;
-      button.textContent = "Checking...";
+      button.textContent = "檢查中…";
     }
     actions.appendChild(button);
   }
@@ -569,24 +569,24 @@ function connectedAccountName(provider) {
 }
 
 function connectedAccountMeta(provider, status) {
-  if (!status) return "Checking account status…";
+  if (!status) return "正在檢查帳號狀態…";
   const providerName = connectedAccountName(provider);
   if (status.state === "connecting") {
     if (status.mode === "device" && status.user_code && status.verification_url) {
-      return `Enter code ${status.user_code} at ${status.verification_url}`;
+      return `請輸入代碼 ${status.user_code}，網址：${status.verification_url}`;
     }
-    return status.message || "Finish signing in, then return to this page.";
+    return status.message || "完成登入後，請回到此頁面。";
   }
   if (status.connected) {
-    return providerCheckResult(provider.provider_id)?.message || "Checking models…";
+    return providerCheckResult(provider.provider_id)?.message || "正在檢查模型…";
   }
-  return status.message || `Connect your ${providerName} account to discover models.`;
+  return status.message || `連結你的 ${providerName} 帳號以探索模型。`;
 }
 
 function populateConnectedAccountActions(provider, status, actions) {
   const providerId = provider.provider_id;
   if (!status) {
-    const loading = authButton("Loading…", () => {}, "secondary-button startup-busy");
+    const loading = authButton("載入中…", () => {}, "secondary-button startup-busy");
     loading.disabled = true;
     loading.setAttribute("aria-busy", "true");
     actions.appendChild(loading);
@@ -595,31 +595,31 @@ function populateConnectedAccountActions(provider, status, actions) {
   if (status.state === "connecting") {
     const target = status.authorization_url || status.verification_url;
     if (target) {
-      actions.appendChild(authButton("Open sign-in", () => window.open(target, "_blank", "noopener")));
+      actions.appendChild(authButton("開啟登入頁", () => window.open(target, "_blank", "noopener")));
     }
     if (status.mode === "device" && status.user_code) {
       actions.appendChild(
-        authButton("Copy code", () => copyDeviceCode(status.user_code), "secondary-button"),
+        authButton("複製代碼", () => copyDeviceCode(status.user_code), "secondary-button"),
       );
     }
     actions.appendChild(
-      authButton("Cancel sign-in", () => cancelConnectedAccountLogin(providerId), "secondary-button"),
+      authButton("取消登入", () => cancelConnectedAccountLogin(providerId), "secondary-button"),
     );
     return;
   }
   if (status.connected) {
-    actions.appendChild(authButton("Disconnect", () => disconnectConnectedAccount(providerId), "danger-button"));
+    actions.appendChild(authButton("中斷連線", () => disconnectConnectedAccount(providerId), "danger-button"));
     return;
   }
   const modes = Array.isArray(status.supported_login_modes) ? status.supported_login_modes : [];
   const defaultMode = status.default_login_mode;
   if (!["browser", "device"].includes(defaultMode) || !modes.includes(defaultMode)) {
-    actions.appendChild(authButton("Retry", () => refreshConnectedAccount(provider)));
+    actions.appendChild(authButton("重試", () => refreshConnectedAccount(provider)));
     return;
   }
   actions.appendChild(
     authButton(
-      "Connect",
+      "連線",
       (button) => startConnectedAccountLogin(providerId, defaultMode, button),
     ),
   );
@@ -716,7 +716,7 @@ async function cancelConnectedAccountLogin(providerId) {
 
 async function disconnectConnectedAccount(providerId) {
   const provider = connectedAccountDescriptor(providerId);
-  if (!window.confirm(`Disconnect this ${connectedAccountName(provider)} account from FCC?`)) return;
+  if (!window.confirm(`要將這個 ${connectedAccountName(provider)} 帳號從 FCC 中斷連線嗎？`)) return;
   clearConnectedAccountPoll(providerId);
   try {
     const status = await api(`/admin/api/providers/${providerId}/auth`, { method: "DELETE" });
@@ -767,14 +767,14 @@ function connectedAccountDescriptor(providerId) {
 async function copyDeviceCode(code) {
   try {
     await navigator.clipboard.writeText(code);
-    showMessage("Device code copied.");
+    showMessage("已複製裝置代碼。");
   } catch {
-    showMessage(`Copy this device code: ${code}`);
+    showMessage(`請複製這組裝置代碼：${code}`);
   }
 }
 
 function modelCountMessage(count) {
-  return `${count} model${count === 1 ? "" : "s"} available`;
+  return `${count} 個模型可用`;
 }
 
 function providerCheckResult(providerId) {
@@ -784,15 +784,15 @@ function providerCheckResult(providerId) {
   const discovery = state.startup?.startup?.providers?.[providerId];
   let result;
   if (discovery === "starting") {
-    result = { status: "checking", message: "Checking models…" };
+    result = { status: "checking", message: "正在檢查模型…" };
   } else if (discovery === "failed") {
-    result = { status: "error", message: state.startup.startup.provider_errors?.[providerId] || "Could not load models. Check the provider's settings and retry." };
+    result = { status: "error", message: state.startup.startup.provider_errors?.[providerId] || "無法載入模型。請檢查供應商設定後重試。" };
   } else if (discovery === "ready") {
     result = { status: "ok", message: modelCountMessage(state.startup.cached_models[providerId]?.length || 0) };
   } else if (discovery === "unavailable") {
     return {
       status: "",
-      message: "Local server unavailable",
+      message: "本機伺服器無法使用",
       availability: check ? { ...check, status: "" } : undefined,
     };
   }
@@ -870,7 +870,7 @@ function renderSections(sections, fields) {
         const refreshButton = document.createElement("button");
         refreshButton.type = "button";
         refreshButton.className = "secondary-button";
-        refreshButton.textContent = "Refresh models";
+        refreshButton.textContent = "重新整理模型";
         refreshButton.dataset.startupCatalog = "true";
         refreshButton.addEventListener("click", () => refreshModelOptions(refreshButton));
         heading.appendChild(refreshButton);
@@ -890,10 +890,10 @@ function renderSections(sections, fields) {
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "ghost-button advanced-toggle";
-        toggle.textContent = "Show advanced";
+        toggle.textContent = "顯示進階";
         toggle.addEventListener("click", () => {
           const showing = sectionEl.classList.toggle("show-advanced");
-          toggle.textContent = showing ? "Hide advanced" : "Show advanced";
+          toggle.textContent = showing ? "隱藏進階" : "顯示進階";
         });
         sectionEl.appendChild(toggle);
       }
@@ -906,7 +906,7 @@ function renderSections(sections, fields) {
 function renderModelRoutes(grid, fields) {
   const fieldsByKey = new Map(fields.map((field) => [field.key, field]));
   const routes = [
-    ["Default", "MODEL", "REASONING_POLICY"],
+    ["預設", "MODEL", "REASONING_POLICY"],
     ["Fable", "MODEL_FABLE", "REASONING_FABLE"],
     ["Opus", "MODEL_OPUS", "REASONING_OPUS"],
     ["Sonnet", "MODEL_SONNET", "REASONING_SONNET"],
@@ -916,7 +916,7 @@ function renderModelRoutes(grid, fields) {
     const row = document.createElement("div");
     row.className = "model-route-row";
     row.setAttribute("role", "group");
-    row.setAttribute("aria-label", `${name} model and effort`);
+    row.setAttribute("aria-label", `${name} 模型與推理強度`);
     row.append(renderField(fieldsByKey.get(modelKey)), renderField(fieldsByKey.get(effortKey)));
     grid.appendChild(row);
     fieldsByKey.delete(modelKey);
@@ -997,12 +997,12 @@ function renderField(field) {
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "ghost-button secret-remove";
-    removeButton.textContent = "Remove";
+    removeButton.textContent = "移除";
     removeButton.addEventListener("click", () => {
       const removing = input.dataset.remove !== "true";
       input.dataset.remove = removing ? "true" : "false";
       input.readOnly = removing;
-      removeButton.textContent = removing ? "Undo removal" : "Remove";
+      removeButton.textContent = removing ? "復原移除" : "移除";
       clearCredentialError(input);
       updateDirtyState();
     });
@@ -1064,8 +1064,8 @@ function inputForField(field) {
     input.spellcheck = false;
     input.setAttribute("autocorrect", "off");
     input.placeholder = field.configured
-      ? "Configured - enter a new value to replace"
-      : "Not configured";
+      ? "已設定 - 輸入新值即可取代"
+      : "未設定";
     input.value = "";
     input.autocomplete = "off";
   } else {
@@ -1085,8 +1085,8 @@ function createModelCombobox(input, field) {
         : state.modelOptions,
     emptyMessage: () =>
       state.modelOptions.length
-        ? "No matching models. You can still enter a custom slug."
-        : "No discovered models. Refresh models or enter a custom slug.",
+        ? "沒有符合的模型，你仍可輸入自訂模型代號。"
+        : "尚未探索到模型。請重新整理模型或輸入自訂模型代號。",
     registry: state.modelComboboxes,
   });
 }
@@ -1107,11 +1107,11 @@ class ModelListEditor {
 
     const addRow = document.createElement("div");
     addRow.className = "model-list-add";
-    const addCombobox = this.modelCombobox("", "add", "New fallback model");
+    const addCombobox = this.modelCombobox("", "add", "新的備援模型");
     this.addInput = addCombobox.input;
-    this.addEffort = this.effortSelect("inherit", "Fallback reasoning effort");
+    this.addEffort = this.effortSelect("inherit", "備援推理強度");
     this.addEffort.id = `field-${field.key}-effort`;
-    this.addKey = this.keySelect("", 1, "Fallback API key");
+    this.addKey = this.keySelect("", 1, "備援 API 金鑰");
     this.addProviderId = "";
     const updateAddModel = () => {
       const providerId = this.providerId(this.addInput.value);
@@ -1121,7 +1121,7 @@ class ModelListEditor {
     this.addInput.addEventListener("input", updateAddModel);
     this.addInput.addEventListener("change", updateAddModel);
 
-    this.addButton = this.actionButton("", "Add fallback", () => this.add());
+    this.addButton = this.actionButton("", "新增備援", () => this.add());
     this.addButton.className = "secondary-button model-list-action";
     this.addButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke-linecap="round"/></svg>';
     addRow.append(addCombobox.element, this.addEffort, this.addKey, this.addButton);
@@ -1160,12 +1160,12 @@ class ModelListEditor {
   add() {
     const value = this.addInput.value.trim();
     if (!value) {
-      showMessage("Enter a full provider/model fallback.", "error");
+      showMessage("請輸入完整的「供應商/模型」備援。", "error");
       return;
     }
     const apiKeyNumber = Number(this.addKey.value);
     if (this.values.some((entry) => entry.model === value && (entry.api_key_number ?? 1) === apiKeyNumber)) {
-      showMessage("That model and API key are already in the fallback list.", "error");
+      showMessage("這個模型與 API 金鑰已經在備援清單中。", "error");
       return;
     }
     this.values.push({ model: value, reasoning: this.addEffort.value, api_key_number: apiKeyNumber });
@@ -1212,24 +1212,24 @@ class ModelListEditor {
       const row = document.createElement("div");
       row.className = "model-list-row";
 
-      const combobox = this.modelCombobox(entry.model, `row-${index}`, `Fallback model ${index + 1}`);
+      const combobox = this.modelCombobox(entry.model, `row-${index}`, `備援模型 ${index + 1}`);
       this.rowComboboxes.push(combobox);
-      const effort = this.effortSelect(entry.reasoning, `Reasoning effort for ${entry.model}`);
+      const effort = this.effortSelect(entry.reasoning, `推理強度：${entry.model}`);
       effort.addEventListener("change", () => {
         entry.reasoning = effort.value;
         this.sync();
       });
-      const key = this.keySelect(entry.model, entry.api_key_number ?? 1, `API key for ${entry.model}`);
+      const key = this.keySelect(entry.model, entry.api_key_number ?? 1, `API 金鑰：${entry.model}`);
       this.rowKeys.push({ entry, select: key });
       key.addEventListener("change", () => {
         entry.api_key_number = Number(key.value);
         this.sync();
       });
 
-      const handle = this.actionButton("⠿", `Move ${entry.model}`);
+      const handle = this.actionButton("⠿", `移動 ${entry.model}`);
       handle.classList.add("model-list-drag");
       handle.draggable = !this.field.locked;
-      handle.title = "Drag to reorder, or use the up and down arrow keys.";
+      handle.title = "拖曳以重新排序，或使用上下方向鍵。";
       handle.addEventListener("keydown", (event) => {
         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
         event.preventDefault();
@@ -1244,7 +1244,7 @@ class ModelListEditor {
       });
       handle.addEventListener("dragend", () => this.clearDrag());
 
-      const remove = this.actionButton("", `Remove ${entry.model}`, () => this.remove(index));
+      const remove = this.actionButton("", `移除 ${entry.model}`, () => this.remove(index));
       remove.className = "danger-button model-list-action";
       remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const updateModel = () => {
@@ -1252,10 +1252,10 @@ class ModelListEditor {
         entry.model = combobox.input.value.trim();
         if (this.providerId(entry.model) !== previousProvider) entry.api_key_number = 1;
         this.updateKeySelect(key, entry.model, entry.api_key_number ?? 1);
-        key.setAttribute("aria-label", `API key for ${entry.model}`);
-        effort.setAttribute("aria-label", `Reasoning effort for ${entry.model}`);
-        handle.setAttribute("aria-label", `Move ${entry.model}`);
-        remove.setAttribute("aria-label", `Remove ${entry.model}`);
+        key.setAttribute("aria-label", `API 金鑰：${entry.model}`);
+        effort.setAttribute("aria-label", `推理強度：${entry.model}`);
+        handle.setAttribute("aria-label", `移動 ${entry.model}`);
+        remove.setAttribute("aria-label", `移除 ${entry.model}`);
         this.sync();
       };
       combobox.input.addEventListener("input", updateModel);
@@ -1334,12 +1334,12 @@ class ModelListEditor {
     const count = this.keyCount(model);
     select.replaceChildren();
     if (count === null) {
-      select.appendChild(option(1, this.providerId(model) ? "Default authentication" : "Key 1"));
+      select.appendChild(option(1, this.providerId(model) ? "預設驗證" : "金鑰 1"));
     } else {
-      for (let number = 1; number <= Math.max(1, count); number++) select.appendChild(option(number, `Key ${number}`));
+      for (let number = 1; number <= Math.max(1, count); number++) select.appendChild(option(number, `金鑰 ${number}`));
     }
     if (value > Math.max(1, count ?? 1)) {
-      const unavailable = option(value, `Key ${value} (unavailable)`);
+      const unavailable = option(value, `金鑰 ${value}（無法使用）`);
       unavailable.disabled = true;
       select.appendChild(unavailable);
     }
@@ -1409,7 +1409,7 @@ function changedValues(root = byId("adminViews")) {
 function updateDirtyState() {
   const count = Object.keys(changedValues()).length;
   byId("dirtyState").textContent =
-    state.restart ? "Changes saved" : count === 0 ? "No changes" : `${count} unsaved change${count === 1 ? "" : "s"}`;
+    state.restart ? "變更已儲存" : count === 0 ? "沒有變更" : `${count} 項未儲存的變更`;
   byId("applyButton").disabled = state.applying || (!state.restart && count === 0);
   byId("saveProvider").disabled = state.applying || !!state.restart || state.configRefreshRequired || !Object.keys(changedValues(byId("providerFields"))).length;
 }
@@ -1460,12 +1460,12 @@ function setApplying(applying) {
   byId("providerDialogBody").inert = applying || !!state.restart;
   byId("closeProviderDialog").disabled = applying;
   byId("cancelProviderDialog").disabled = applying;
-  byId("saveProvider").textContent = applying ? "Saving…" : "Save";
+  byId("saveProvider").textContent = applying ? "儲存中…" : "儲存";
   byId("saveProvider").classList.toggle("startup-busy", applying);
   byId("saveProvider").setAttribute("aria-busy", String(applying));
   byId("applyButton").textContent = state.restart
-    ? applying ? "Reconnecting…" : "Reconnect"
-    : applying ? "Applying…" : "Apply";
+    ? applying ? "重新連線中…" : "重新連線"
+    : applying ? "套用中…" : "套用";
   updateDirtyState();
 }
 
@@ -1489,13 +1489,13 @@ async function waitForRestart(restart, target) {
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error("The server has not reconnected yet.");
+  throw new Error("伺服器尚未重新連線。");
 }
 
 function appendAdminLink(target) {
   const link = document.createElement("a");
   link.href = target.href;
-  link.textContent = "Open Admin";
+  link.textContent = "開啟管理介面";
   byId("messageArea").append(document.createElement("br"), link);
 }
 
@@ -1508,7 +1508,7 @@ async function reconnectAfterRestart() {
   const { restart, warnings, providersOnly, providerId, checks } = state.restart;
   const target = new URL(restart.admin_url || "/admin", window.location.href);
   setApplying(true);
-  showMessage(["Applied. Reconnecting to the server…", ...warnings].join("\n"), warnings.length ? "warn" : "ok");
+  showMessage(["已套用，正在重新連線到伺服器…", ...warnings].join("\n"), warnings.length ? "warn" : "ok");
   try {
     await waitForRestart(restart, target);
     if (target.origin !== window.location.origin) {
@@ -1520,11 +1520,11 @@ async function reconnectAfterRestart() {
     await load({ providersOnly });
     state.restart = null;
     void refreshStartup();
-    showMessage(["Applied", ...warnings].join("\n"), warnings.length ? "warn" : "ok");
+    showMessage(["已套用", ...warnings].join("\n"), warnings.length ? "warn" : "ok");
     if (providerId) await restoreSavedProvider(providerId, checks);
   } catch (error) {
     state.configRefreshRequired = true;
-    showMessage([`Settings were saved. ${error.message} Use Reconnect to try again.`, ...warnings].join("\n"), "warn");
+    showMessage([`設定已儲存。${error.message} 請按「重新連線」再試一次。`, ...warnings].join("\n"), "warn");
     appendAdminLink(target);
   } finally {
     setApplying(false);
@@ -1546,7 +1546,7 @@ async function showRestartNotice() {
   try {
     const warnings = JSON.parse(notice);
     if (Array.isArray(warnings) && warnings.every((warning) => typeof warning === "string")) {
-      showMessage(["Applied", ...warnings].join("\n"), warnings.length ? "warn" : "ok");
+      showMessage(["已套用", ...warnings].join("\n"), warnings.length ? "warn" : "ok");
       if (providerId && checks) {
         const parsed = JSON.parse(checks);
         if (Array.isArray(parsed) && parsed.every((check) => check && typeof check.key === "string" && Number.isInteger(check.index) && typeof check.message === "string" && check.status === "unverified")) await restoreSavedProvider(providerId, parsed);
@@ -1560,8 +1560,8 @@ async function showRestartNotice() {
 async function restoreSavedProvider(providerId, checks) {
   if (!connectedAccountDescriptor(providerId)) return;
   await openProviderDialog(providerId);
-  showCredentialErrors(checks.map((check) => ({ ...check, message: `Key saved. ${check.message}` })));
-  byId("providerMessage").textContent = "Saved. Some keys could not be verified.";
+  showCredentialErrors(checks.map((check) => ({ ...check, message: `金鑰已儲存。${check.message}` })));
+  byId("providerMessage").textContent = "已儲存，但部分金鑰無法驗證。";
   byId("providerMessage").className = "message-area warn";
 }
 
@@ -1584,7 +1584,7 @@ async function apply(providerId = null, customAction = null) {
       values[editor.field.key] = editor.payload();
     }
     if (invalid) {
-      showMessage("Check the highlighted API key rows.", "error");
+      showMessage("請檢查標示出來的 API 金鑰列。", "error");
       invalid.focus();
       return;
     }
@@ -1602,7 +1602,7 @@ async function apply(providerId = null, customAction = null) {
   let rejectedField = null;
   let applied = false;
   setApplying(true);
-  showMessage(checkingKeys ? "Checking API keys…" : "Applying…");
+  showMessage(checkingKeys ? "正在檢查 API 金鑰…" : "套用中…");
   try {
     const result = await api("/admin/api/config/apply", {
       method: "POST",
@@ -1611,13 +1611,13 @@ async function apply(providerId = null, customAction = null) {
     const checks = result.credential_checks || [];
     if (!result.applied) {
       rejectedField = showCredentialErrors(checks, result.credential_row_errors || []);
-      showMessage(rejectedField ? "Not applied. Check the highlighted API keys." : (result.errors || []).join("; "), "error");
+      showMessage(rejectedField ? "未套用，請檢查標示出來的 API 金鑰。" : (result.errors || []).join("; "), "error");
       return;
     }
     applied = true;
     const warningChecks = checks.filter((check) => check.status === "unverified");
     const warnings = warningChecks.map((check) =>
-      `${state.fields.get(check.key)?.label || "API keys"}, Key ${check.index + 1}: Key saved. ${check.message}`
+      `${state.fields.get(check.key)?.label || "API 金鑰"}，金鑰 ${check.index + 1}：金鑰已儲存。${check.message}`
     );
     const savedProviderId = warnings.length && providerId && mutation?.action !== "delete" ? result.custom_provider_id || providerId : null;
     if (providerId && !savedProviderId) byId("providerDialog").close();
@@ -1632,17 +1632,17 @@ async function apply(providerId = null, customAction = null) {
     await load({ providersOnly: !!providerId });
     if (savedProviderId) await restoreSavedProvider(savedProviderId, warningChecks);
     const message = pending.length
-      ? `Applied. Restart fcc-server to use: ${pending.join(", ")}`
-      : "Applied";
+      ? `已套用。需重新啟動 fcc-server 才會生效：${pending.join(", ")}`
+      : "已套用";
     showMessage([message, ...warnings].join("\n"), warnings.length ? "warn" : "ok");
     if (savedProviderId) {
-      byId("providerMessage").textContent = `Saved${pending.length ? ". Restart required" : ""}. Some keys could not be verified.`;
+      byId("providerMessage").textContent = `已儲存${pending.length ? ". Restart required" : ""}. Some keys could not be verified.`;
       byId("providerMessage").className = "message-area warn";
     }
   } catch (error) {
     if (providerId && (applied || error.status === 409 || !error.status || error.status >= 500)) state.configRefreshRequired = true;
-    showMessage(applied ? `Applied, but could not reload settings: ${error.message}` : `Could not apply settings: ${error.message}`, "error");
-    if (providerId && state.configRefreshRequired) byId("providerMessage").append(" Close and reopen this modal to load saved settings before saving again.");
+    showMessage(applied ? `已套用，但無法重新載入設定：${error.message}` : `無法套用設定：${error.message}`, "error");
+    if (providerId && state.configRefreshRequired) byId("providerMessage").append(" 請關閉並重新開啟此視窗，載入已儲存的設定後再儲存。");
   } finally {
     setApplying(false);
     if (rejectedField) {
@@ -1679,18 +1679,18 @@ async function refreshLocalStatus(config) {
         }
         const suffix = diagnostics.length ? ` (${diagnostics.join(", ")})` : "";
         if (provider.status === "reachable") {
-          updateProviderCheckResult(providerId, "ok", `Reachable: ${provider.base_url}${suffix}`, "availability");
+          updateProviderCheckResult(providerId, "ok", `可連線：${provider.base_url}${suffix}`, "availability");
           return;
         }
         const detail = provider.message
           ? provider.message
           : provider.status_code
-            ? `${provider.base_url} returned HTTP ${provider.status_code}`
-            : "The local provider did not respond.";
-        updateProviderCheckResult(providerId, "error", `Unavailable: ${detail}${suffix}`, "availability");
+            ? `${provider.base_url} 回傳 HTTP ${provider.status_code}`
+            : "本機供應商沒有回應。";
+        updateProviderCheckResult(providerId, "error", `無法使用：${detail}${suffix}`, "availability");
       } catch {
         if (state.localStatusRequest !== request || !request.providerIds.has(providerId)) return;
-        updateProviderCheckResult(providerId, "error", "Availability check failed. Use Test to retry.", "availability");
+        updateProviderCheckResult(providerId, "error", "可用性檢查失敗，請按「測試」重試。", "availability");
       }
     }));
   } finally {
@@ -1704,8 +1704,8 @@ async function testProvider(providerId, button) {
   const original = button.textContent;
   button.dataset.operationBusy = "true";
   button.disabled = true;
-  button.textContent = "Checking...";
-  updateProviderCheckResult(providerId, "checking", "Checking...");
+  button.textContent = "檢查中…";
+  updateProviderCheckResult(providerId, "checking", "檢查中…");
   try {
     const result = await api(`/admin/api/providers/${providerId}/test`, {
       method: "POST",
@@ -1723,7 +1723,7 @@ async function testProvider(providerId, button) {
       updateProviderCheckResult(
         providerId,
         "error",
-        `Unavailable: ${result.message || "Provider check failed."}`,
+        `無法使用：${result.message || "Provider check failed."}`,
       );
     }
   } catch {
@@ -1731,7 +1731,7 @@ async function testProvider(providerId, button) {
     updateProviderCheckResult(
       providerId,
       "error",
-      "Provider check could not be completed.",
+      "無法完成供應商檢查。",
     );
   } finally {
     delete button.dataset.operationBusy;
@@ -1766,21 +1766,21 @@ async function refreshModelOptions(button) {
   const original = button.textContent;
   button.dataset.operationBusy = "true";
   button.disabled = true;
-  button.textContent = "Refreshing";
+  button.textContent = "重新整理中";
   try {
     const result = await loadModelOptions(true);
     const failedProviders = result.failed_providers || [];
     if (failedProviders.length) {
       const labels = failedProviders.map(providerDisplayName).join(", ");
       showMessage(
-        `${state.modelOptions.length} models available; could not refresh ${labels}`,
+        `${state.modelOptions.length} 個模型可用；無法重新整理 ${labels}`,
         "warn",
       );
     } else {
-      showMessage(`${state.modelOptions.length} models available`, "ok");
+      showMessage(`${state.modelOptions.length} 個模型可用`, "ok");
     }
   } catch (error) {
-    showMessage(`Could not refresh models: ${error.message}`, "error");
+    showMessage(`無法重新整理模型：${error.message}`, "error");
   } finally {
     delete button.dataset.operationBusy;
     button.disabled = false;
@@ -1867,11 +1867,11 @@ const claudeOnboardingPath = "/admin/api/integrations/claude-onboarding";
 function renderClaudeOnboarding() {
   const { completed, busy, paths, checkRequest } = claudeOnboarding;
   const button = byId("openClaudeOnboarding");
-  button.textContent = busy ? checkRequest ? "Loading…" : "Saving…" : completed === null ? "Retry" : completed ? "Completed" : "Complete onboarding";
+  button.textContent = busy ? checkRequest ? "載入中…" : "儲存中…" : completed === null ? "重試" : completed ? "已完成" : "完成初始設定";
   button.disabled = busy || completed === true;
   button.setAttribute("aria-busy", String(busy));
   const action = byId("confirmClaudeOnboarding");
-  action.textContent = busy ? "Saving…" : "Complete onboarding";
+  action.textContent = busy ? "儲存中…" : "完成初始設定";
   action.disabled = busy || completed !== false;
   const files = byId("claudeOnboardingFiles");
   files.replaceChildren();
@@ -1929,7 +1929,7 @@ byId("confirmClaudeOnboarding").addEventListener("click", async () => {
     const result = await api(`${claudeOnboardingPath}/complete`, { method: "POST" });
     claudeOnboarding.completed = result.completed;
     claudeOnboardingDialog.close();
-    integrationMessage("claudeOnboardingMessage", "Claude onboarding completed.");
+    integrationMessage("claudeOnboardingMessage", "Claude 初始設定已完成。");
   } catch (error) {
     integrationMessage("claudeOnboardingDialogMessage", error.message, true);
     integrationMessage("claudeOnboardingMessage", error.message, true);
@@ -1986,12 +1986,12 @@ function finishIntegrationCheck(integration, request, render) {
 function refreshIntegrationUpdates(previous, current) {
   if (state.activeView !== "integrations") return;
   for (const [id, integration, refresh, messageId, message] of [
-    ["vscode-chat", vscodeChatIntegration, refreshVSCodeChatIntegration, "vscodeChatIntegrationMessage", "Models updated in VS Code."],
-    ["claude-vscode", claudeIntegration, refreshClaudeIntegration, "claudeIntegrationMessage", "Settings updated. Reload VS Code."],
-    ["jetbrains-acp", jetBrainsIntegration, refreshJetBrainsIntegration, "jetBrainsIntegrationMessage", "Settings updated. Reopen JetBrains and start a new chat."],
-    ["codex", codexIntegration, refreshCodexIntegration, "codexIntegrationMessage", "Settings updated. Restart Codex."],
-    ["claude-desktop", claudeDesktopIntegration, refreshClaudeDesktopIntegration, "claudeDesktopIntegrationMessage", "Settings updated. Reopen Claude Desktop."],
-    ["dsh-desktop", dshDesktopIntegration, refreshDshDesktopIntegration, "dshDesktopIntegrationMessage", "DSH Desktop configuration updated."],
+    ["vscode-chat", vscodeChatIntegration, refreshVSCodeChatIntegration, "vscodeChatIntegrationMessage", "已在 VS Code 中更新模型。"],
+    ["claude-vscode", claudeIntegration, refreshClaudeIntegration, "claudeIntegrationMessage", "設定已更新，請重新載入 VS Code。"],
+    ["jetbrains-acp", jetBrainsIntegration, refreshJetBrainsIntegration, "jetBrainsIntegrationMessage", "設定已更新，請重新開啟 JetBrains 並開始新對話。"],
+    ["codex", codexIntegration, refreshCodexIntegration, "codexIntegrationMessage", "設定已更新，請重新啟動 Codex。"],
+    ["claude-desktop", claudeDesktopIntegration, refreshClaudeDesktopIntegration, "claudeDesktopIntegrationMessage", "設定已更新，請重新開啟 Claude Desktop。"],
+    ["dsh-desktop", dshDesktopIntegration, refreshDshDesktopIntegration, "dshDesktopIntegrationMessage", "DSH Desktop 設定已更新。"],
   ]) {
     const phase = current?.[id]?.state;
     // Successful actions clear update metadata, not the last observed state.
@@ -2012,17 +2012,17 @@ function refreshIntegrationUpdates(previous, current) {
 function renderClaudeIntegration() {
   const { connected, paths } = claudeIntegration;
   const busy = claudeIntegration.busy || integrationUpdating(claudeIntegration, "claude-vscode");
-  const action = connected ? "Disconnect" : "Connect";
-  byId("openClaudeIntegration").textContent = busy ? "Loading…" : connected === null ? "Retry" : action;
+  const action = connected ? "中斷連線" : "連線";
+  byId("openClaudeIntegration").textContent = busy ? "載入中…" : connected === null ? "重試" : action;
   byId("openClaudeIntegration").disabled = busy;
   byId("openClaudeIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmClaudeIntegration").textContent = busy ? "Saving…" : action;
+  byId("confirmClaudeIntegration").textContent = busy ? "儲存中…" : action;
   byId("confirmClaudeIntegration").disabled = busy || connected === null;
   byId("openClaudeIntegration").className = connected && !busy ? "danger-button" : "primary-button";
   byId("confirmClaudeIntegration").className = connected ? "danger-button" : "primary-button";
   byId("claudeIntegrationDescription").textContent = connected
-    ? "Remove FCC's VS Code settings."
-    : "Will set FCC's URL and token, enable model discovery, skip VS Code login, and complete Claude onboarding.";
+    ? "移除 FCC 的 VS Code 設定。"
+    : "將設定 FCC 的網址與權杖、啟用模型探索、略過 VS Code 登入，並完成 Claude 初始設定。";
   const files = byId("claudeIntegrationFiles");
   files.replaceChildren();
   if (paths) {
@@ -2082,8 +2082,8 @@ byId("confirmClaudeIntegration").addEventListener("click", async () => {
     claudeIntegration.update = null;
     claudeIntegrationDialog.close();
     integrationMessage("claudeIntegrationMessage", disconnect
-      ? "Settings removed. Reload VS Code to disconnect."
-      : "Settings saved. Reload VS Code to connect.");
+      ? "設定已移除，重新載入 VS Code 即可中斷連線。"
+      : "設定已儲存，重新載入 VS Code 即可連線。");
   } catch (error) {
     integrationMessage("claudeIntegrationDialogMessage", error.message, true);
     integrationMessage("claudeIntegrationMessage", error.message, true);
@@ -2111,17 +2111,17 @@ function renderVSCodeChatIntegration() {
   const busy = vscodeChatIntegration.busy || integrationUpdating(vscodeChatIntegration, "vscode-chat");
   byId("retryVSCodeChatIntegration").hidden = connected === null || vscodeChatIntegration.update?.state !== "failed";
   byId("retryVSCodeChatIntegration").disabled = busy;
-  const action = connected ? "Disconnect" : "Connect";
-  byId("openVSCodeChatIntegration").textContent = busy ? "Loading…" : connected === null ? "Retry" : action;
+  const action = connected ? "中斷連線" : "連線";
+  byId("openVSCodeChatIntegration").textContent = busy ? "載入中…" : connected === null ? "重試" : action;
   byId("openVSCodeChatIntegration").disabled = busy;
   byId("openVSCodeChatIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmVSCodeChatIntegration").textContent = busy ? "Saving…" : action;
+  byId("confirmVSCodeChatIntegration").textContent = busy ? "儲存中…" : action;
   byId("confirmVSCodeChatIntegration").disabled = busy || connected === null;
   byId("openVSCodeChatIntegration").className = connected && !busy ? "danger-button" : "primary-button";
   byId("confirmVSCodeChatIntegration").className = connected ? "danger-button" : "primary-button";
   byId("vscodeChatIntegrationDescription").textContent = connected
-    ? "Remove FCC's model group from VS Code Chat."
-    : "Add FCC models to VS Code Chat. Your selected models stay unchanged.";
+    ? "從 VS Code Chat 移除 FCC 的模型群組。"
+    : "將 FCC 模型加入 VS Code Chat，你目前選擇的模型不會改變。";
   const files = byId("vscodeChatIntegrationFiles");
   files.replaceChildren();
   if (paths) {
@@ -2182,8 +2182,8 @@ byId("confirmVSCodeChatIntegration").addEventListener("click", async () => {
     vscodeChatIntegration.update = null;
     vscodeChatIntegrationDialog.close();
     integrationMessage("vscodeChatIntegrationMessage", disconnect
-      ? "Settings removed. Reload VS Code to disconnect."
-      : "Models saved. Select an FCC model in VS Code Chat. Reload VS Code if needed.");
+      ? "設定已移除，重新載入 VS Code 即可中斷連線。"
+      : "模型已儲存。請在 VS Code Chat 中選擇 FCC 模型，必要時重新載入 VS Code。");
   } catch (error) {
     integrationMessage("vscodeChatIntegrationDialogMessage", error.message, true);
     integrationMessage("vscodeChatIntegrationMessage", error.message, true);
@@ -2210,20 +2210,20 @@ function renderCodexIntegration() {
   const initializing = connected === false && state.startup?.startup?.catalog_file === "starting";
   const unavailable = connected === false && state.startup?.startup?.catalog_file === "failed";
   const busy = codexIntegration.busy || initializing || integrationUpdating(codexIntegration, "codex");
-  const catalogError = "Could not prepare the Codex model catalog. Refresh models to retry.";
+  const catalogError = "無法準備 Codex 模型目錄，請重新整理模型後重試。";
   if (unavailable) integrationMessage("codexIntegrationMessage", catalogError, true);
   else if (byId("codexIntegrationMessage").textContent === catalogError) integrationMessage("codexIntegrationMessage", "");
-  const action = connected ? "Disconnect" : "Connect";
-  byId("openCodexIntegration").textContent = busy ? "Loading…" : connected === null ? "Retry" : action;
+  const action = connected ? "中斷連線" : "連線";
+  byId("openCodexIntegration").textContent = busy ? "載入中…" : connected === null ? "重試" : action;
   byId("openCodexIntegration").disabled = busy;
   byId("openCodexIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmCodexIntegration").textContent = busy ? "Saving…" : action;
+  byId("confirmCodexIntegration").textContent = busy ? "儲存中…" : action;
   byId("confirmCodexIntegration").disabled = busy || connected === null || unavailable;
   byId("openCodexIntegration").className = connected && !busy ? "danger-button" : "primary-button";
   byId("confirmCodexIntegration").className = connected ? "danger-button" : "primary-button";
   byId("codexIntegrationDescription").textContent = connected
-    ? "Remove FCC's Codex configuration. Other settings stay unchanged."
-    : "Configure Codex to use FCC. Your selected model stays unchanged.";
+    ? "移除 FCC 的 Codex 設定，其他設定不受影響。"
+    : "設定 Codex 使用 FCC，你目前選擇的模型不會改變。";
   const files = byId("codexIntegrationFiles");
   files.replaceChildren();
   if (paths) {
@@ -2284,8 +2284,8 @@ byId("confirmCodexIntegration").addEventListener("click", async () => {
     codexIntegration.update = null;
     codexIntegrationDialog.close();
     integrationMessage("codexIntegrationMessage", disconnect
-      ? "Settings removed. Restart Codex to disconnect."
-      : "Settings saved. Restart Codex and select an FCC model.");
+      ? "設定已移除，重新啟動 Codex 即可中斷連線。"
+      : "設定已儲存，請重新啟動 Codex 並選擇 FCC 模型。");
   } catch (error) {
     integrationMessage("codexIntegrationDialogMessage", error.message, true);
     integrationMessage("codexIntegrationMessage", error.message, true);
@@ -2310,17 +2310,17 @@ const jetBrainsIntegrationPath = "/admin/api/integrations/jetbrains-acp";
 function renderJetBrainsIntegration() {
   const { connected, paths } = jetBrainsIntegration;
   const busy = jetBrainsIntegration.busy || integrationUpdating(jetBrainsIntegration, "jetbrains-acp");
-  const action = connected ? "Disconnect" : "Connect";
-  byId("openJetBrainsIntegration").textContent = busy ? "Loading…" : connected === null ? "Retry" : action;
+  const action = connected ? "中斷連線" : "連線";
+  byId("openJetBrainsIntegration").textContent = busy ? "載入中…" : connected === null ? "重試" : action;
   byId("openJetBrainsIntegration").disabled = busy;
   byId("openJetBrainsIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmJetBrainsIntegration").textContent = busy ? "Saving…" : action;
+  byId("confirmJetBrainsIntegration").textContent = busy ? "儲存中…" : action;
   byId("confirmJetBrainsIntegration").disabled = busy || connected === null;
   byId("openJetBrainsIntegration").className = connected && !busy ? "danger-button" : "primary-button";
   byId("confirmJetBrainsIntegration").className = connected ? "danger-button" : "primary-button";
   byId("jetBrainsIntegrationDescription").textContent = connected
-    ? "Remove the Claude Code (FCC) agent, including its custom settings. Finish any configuration edits first."
-    : "Add Claude Code (FCC) using JetBrains' installed Claude Agent. Start that agent once before connecting, and finish any configuration edits.";
+    ? "移除 Claude Code (FCC) 代理程式及其自訂設定。請先完成所有設定編輯。"
+    : "使用 JetBrains 已安裝的 Claude Agent 新增 Claude Code (FCC)。連線前請先啟動該代理程式一次，並完成所有設定編輯。";
   const files = byId("jetBrainsIntegrationFiles");
   files.replaceChildren();
   if (paths) {
@@ -2380,8 +2380,8 @@ byId("confirmJetBrainsIntegration").addEventListener("click", async () => {
     jetBrainsIntegration.update = null;
     jetBrainsIntegrationDialog.close();
     integrationMessage("jetBrainsIntegrationMessage", disconnect
-      ? "Agent removed. Reopen JetBrains to disconnect."
-      : "Settings saved. Reopen JetBrains, select Claude Code (FCC), and start a new chat.");
+      ? "代理程式已移除，重新開啟 JetBrains 即可中斷連線。"
+      : "設定已儲存。請重新開啟 JetBrains，選擇 Claude Code (FCC) 並開始新對話。");
   } catch (error) {
     integrationMessage("jetBrainsIntegrationDialogMessage", error.message, true);
     integrationMessage("jetBrainsIntegrationMessage", error.message, true);
@@ -2407,19 +2407,19 @@ function renderClaudeDesktopIntegration() {
   const { connected, paths, disconnectPending } = claudeDesktopIntegration;
   const busy = claudeDesktopIntegration.busy || integrationUpdating(claudeDesktopIntegration, "claude-desktop");
   const disconnect = disconnectPending || connected;
-  const action = disconnectPending ? "Retry disconnect" : connected ? "Disconnect" : "Connect";
-  byId("openClaudeDesktopIntegration").textContent = busy ? "Loading…" : connected === null && !disconnectPending ? "Retry" : action;
+  const action = disconnectPending ? "重試中斷連線" : connected ? "中斷連線" : "連線";
+  byId("openClaudeDesktopIntegration").textContent = busy ? "載入中…" : connected === null && !disconnectPending ? "重試" : action;
   byId("openClaudeDesktopIntegration").disabled = busy;
   byId("openClaudeDesktopIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmClaudeDesktopIntegration").textContent = busy ? "Saving…" : action;
+  byId("confirmClaudeDesktopIntegration").textContent = busy ? "儲存中…" : action;
   byId("confirmClaudeDesktopIntegration").disabled = busy || (connected === null && !disconnectPending);
   byId("openClaudeDesktopIntegration").className = disconnect && !busy ? "danger-button" : "primary-button";
   byId("confirmClaudeDesktopIntegration").className = disconnect ? "danger-button" : "primary-button";
   byId("claudeDesktopIntegrationDescription").textContent = disconnectPending
-    ? "Finish removing FCC's configuration. Fully quit Claude Desktop before retrying, then reopen it."
+    ? "完成移除 FCC 設定。重試前請完全結束 Claude Desktop，之後再重新開啟。"
     : connected
-    ? "Remove FCC's configuration and return to normal Claude sign-in. Fully quit Claude Desktop first, then reopen it."
-    : "Set FCC as Claude Desktop's gateway. Fully quit Claude Desktop before connecting, then reopen it.";
+    ? "移除 FCC 設定並恢復一般的 Claude 登入。請先完全結束 Claude Desktop，再重新開啟。"
+    : "將 FCC 設為 Claude Desktop 的閘道。連線前請完全結束 Claude Desktop，之後再重新開啟。";
   const files = byId("claudeDesktopIntegrationFiles");
   files.replaceChildren();
   if (paths) {
@@ -2483,8 +2483,8 @@ byId("confirmClaudeDesktopIntegration").addEventListener("click", async () => {
     claudeDesktopIntegration.update = null;
     claudeDesktopIntegrationDialog.close();
     integrationMessage("claudeDesktopIntegrationMessage", disconnect
-      ? "Settings removed. Reopen Claude Desktop to disconnect."
-      : "Settings saved. Reopen Claude Desktop to connect.");
+      ? "設定已移除，重新開啟 Claude Desktop 即可中斷連線。"
+      : "設定已儲存，重新開啟 Claude Desktop 即可連線。");
   } catch (error) {
     if (disconnect) {
       try {
@@ -2529,17 +2529,17 @@ function renderDshDesktopIntegration() {
   const busy = dshDesktopIntegration.busy || (updating && !connected);
   byId("retryDshDesktopIntegration").hidden = dshDesktopIntegration.update?.state !== "failed";
   byId("retryDshDesktopIntegration").disabled = busy || updating;
-  const action = connected === null ? "Retry" : connected ? "Disconnect" : "Connect";
-  byId("openDshDesktopIntegration").textContent = busy ? "Loading…" : action;
+  const action = connected === null ? "重試" : connected ? "中斷連線" : "連線";
+  byId("openDshDesktopIntegration").textContent = busy ? "載入中…" : action;
   byId("openDshDesktopIntegration").disabled = busy;
   byId("openDshDesktopIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmDshDesktopIntegration").textContent = busy ? "Saving…" : action;
+  byId("confirmDshDesktopIntegration").textContent = busy ? "儲存中…" : action;
   byId("confirmDshDesktopIntegration").disabled = busy || connected === null;
   byId("openDshDesktopIntegration").className = connected && !busy ? "danger-button" : "primary-button";
   byId("confirmDshDesktopIntegration").className = connected ? "danger-button" : "primary-button";
   byId("dshDesktopIntegrationDescription").textContent = connected
-    ? "Remove FCC's Desktop connection. Existing FCC sessions need another model selected to continue."
-    : "Install and open DSH Desktop once, then connect FCC as the default for new sessions.";
+    ? "移除 FCC 的 Desktop 連線。現有的 FCC 工作階段需改選其他模型才能繼續。"
+    : "請先安裝並開啟 DSH Desktop 一次，再將 FCC 連線為新工作階段的預設值。";
   const files = byId("dshDesktopIntegrationFiles");
   files.replaceChildren();
   if (paths) {
@@ -2599,8 +2599,8 @@ byId("confirmDshDesktopIntegration").addEventListener("click", async () => {
     applyDshDesktopStatus(result);
     dshDesktopIntegrationDialog.close();
     integrationMessage("dshDesktopIntegrationMessage", result.connected
-      ? "Connected. New DSH sessions use FCC. Reopen DSH if it does not reload the changes."
-      : "DSH Desktop is disconnected. Select another model in existing DSH sessions.");
+      ? "已連線，新的 DSH 工作階段會使用 FCC。若變更沒有自動載入，請重新開啟 DSH。"
+      : "DSH Desktop 已中斷連線。請在現有 DSH 工作階段中選擇其他模型。");
   } catch (error) {
     if (!current()) return;
     try {

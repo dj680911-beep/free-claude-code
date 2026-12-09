@@ -144,13 +144,13 @@
       )?.context_window_tokens,
       knownMaximum = Number.isInteger(maximum) && maximum > 0,
       percentage = knownMaximum ? Math.round((used / maximum) * 100) : null,
-      exactUsed = used.toLocaleString("en-US");
+      exactUsed = used.toLocaleString("zh-TW");
     node.textContent = knownMaximum
       ? `${compactTokens(used)} / ${compactTokens(maximum)} (${percentage}%)`
       : compactTokens(used);
     const description = knownMaximum
-      ? `Context used: ${exactUsed} of ${maximum.toLocaleString("en-US")} tokens (${percentage}%)`
-      : `Context used: ${exactUsed} tokens`;
+      ? `已使用內容：${exactUsed} / ${maximum.toLocaleString("zh-TW")} 個 token（${percentage}%）`
+      : `已使用內容：${exactUsed} 個 token`;
     node.title = description;
     node.setAttribute("aria-label", description);
     node.hidden = false;
@@ -227,7 +227,7 @@
     const previousRevision = records.get(data.session_id)?.session?.revision;
     let outputChanged = false;
     if (type === "session.deleted") {
-      removeDeletedSession(data.session_id, "Session deleted.");
+      removeDeletedSession(data.session_id, "工作階段已刪除。");
     } else {
       outputChanged = merge(data) && type === "item.updated";
       if (type === "session.notice" && data.session_id === selected)
@@ -349,7 +349,7 @@
       if (token !== viewToken || connection !== syncToken || selected !== id)
         return;
       if (error.status === 404) {
-        removeDeletedSession(id, "This session was deleted.");
+        removeDeletedSession(id, "這個工作階段已被刪除。");
         render();
         return;
       }
@@ -481,7 +481,7 @@
     }
     render();
   }
-  function restart(message = "Reconnecting…") {
+  function restart(message = "重新連線中…") {
     if (feed) feed.close();
     feed = null;
     connected = false;
@@ -580,7 +580,7 @@
       }
     }
     if (missing) {
-      notice = "This session was deleted.";
+      notice = "這個工作階段已被刪除。";
       render();
     }
     connect();
@@ -684,7 +684,7 @@
     node.setAttribute("aria-labelledby", heading.id);
     form.append(heading);
     const actions = element("div", undefined, "code-actions");
-    const cancel = button("Cancel", close);
+    const cancel = button("取消", close);
     const confirm = button(actionLabel, () => {}, "primary-button");
     confirm.type = "submit";
     const context = {
@@ -737,16 +737,16 @@
   function newSession() {
     const id = crypto.randomUUID();
     dialog(
-      "New code session",
+      "新的程式碼工作階段",
       (form, context) => {
         const harness = element("select");
         harness.append(new Option("Codex", "codex"));
         const folder = element("input");
         folder.required = true;
         folder.autocomplete = "off";
-        label(form, "Harness", harness);
+        label(form, "代理工具", harness);
         const field = element("div", undefined, "code-field");
-        const caption = element("label", "Folder");
+        const caption = element("label", "資料夾");
         folder.id = `code-folder-${id}`;
         caption.htmlFor = folder.id;
         const row = element("div", undefined, "code-folder-row");
@@ -755,7 +755,7 @@
         const lineBreakNotice = element("p", "", "code-notice");
         lineBreakNotice.id = `${folder.id}-notice`;
         folder.setAttribute("aria-describedby", lineBreakNotice.id);
-        const manual = button("Enter path manually", () => {
+        const manual = button("手動輸入路徑", () => {
           setFolder("");
           folder.focus();
         });
@@ -767,10 +767,10 @@
           folder.value = path.replaceAll("\r", "␍").replaceAll("\n", "␊");
           manual.hidden = !hasLineBreaks;
           lineBreakNotice.textContent = hasLineBreaks
-            ? "Line breaks in this folder name are shown as ␍ and ␊."
+            ? "此資料夾名稱中的換行字元會顯示為 ␍ 和 ␊。"
             : "";
         }
-        const browse = button("Browse…", async () => {
+        const browse = button("瀏覽…", async () => {
           if (!context.isOpen() || context.isBusy()) return;
           const initial = readFolder();
           context.setBusy(true);
@@ -800,13 +800,13 @@
         form.append(
           element(
             "p",
-            "Choose an existing folder on the computer running FCC. You can also enter its path manually.",
+            "請選擇執行 FCC 的電腦上已存在的資料夾，也可以手動輸入路徑。",
             "code-notice",
           ),
         );
         return readFolder;
       },
-      "Create session",
+      "建立工作階段",
       async (readFolder, context) => {
         await api(`${base}/sessions`, {
           method: "POST",
@@ -860,17 +860,17 @@
   }
   function selectionError(record) {
     if (!record?.session) return "";
-    if (providerDraft) return "Choose a model for the selected provider.";
-    if (!catalogLoaded) return catalogPhase === "starting" ? "Models are loading…" : "Model list unavailable.";
+    if (providerDraft) return "請為所選供應商選擇模型。";
+    if (!catalogLoaded) return catalogPhase === "starting" ? "模型載入中…" : "無法取得模型清單。";
     const model = catalog.find((model) => model.id === record.session.model);
     if (!model) return catalogProviders[record.session.provider_id] === "starting"
-      ? "Models for the selected provider are loading…"
-      : "Selected model is unavailable. Choose another model.";
+      ? "所選供應商的模型載入中…"
+      : "所選模型無法使用，請選擇其他模型。";
     if (
       record.session.reasoning_effort &&
       !model.reasoning_efforts.includes(record.session.reasoning_effort)
     )
-      return "Selected effort is unavailable. Choose another effort.";
+      return "所選推理強度無法使用，請選擇其他推理強度。";
     return "";
   }
 
@@ -894,16 +894,16 @@
       return;
     }
     dialog(
-      "Delete session?",
+      "要刪除工作階段嗎？",
       (form) => {
         form.append(
           element(
             "p",
-            "This deletes the conversation from FCC and Codex history. Your project files stay in place.",
+            "這會從 FCC 和 Codex 歷史紀錄中刪除對話，你的專案檔案不受影響。",
           ),
         );
       },
-      "Delete session",
+      "刪除工作階段",
       () =>
         api(`${base}/sessions/${id}?expected_revision=${revision}`, {
           method: "DELETE",
@@ -941,7 +941,7 @@
       );
       providerControl = UI.selectControl(
         "codeProvider",
-        "Provider",
+        "供應商",
         [],
         "",
         (provider) => {
@@ -984,7 +984,7 @@
       );
       reasoningControl = UI.selectControl(
         "codeReasoning",
-        "Effort",
+        "推理強度",
         [],
         "",
         (value) => {
@@ -993,19 +993,19 @@
       );
       harnessControl = UI.selectControl(
         "codeHarness",
-        "Harness",
+        "代理工具",
         [],
         "",
         () => {},
       );
       modeControl = UI.selectControl(
         "codeMode",
-        "Mode",
+        "模式",
         [
-          ["config", "Use config"],
-          ["ask", "Ask"],
-          ["auto_review", "Auto-review"],
-          ["full_access", "Full access"],
+          ["config", "使用設定檔"],
+          ["ask", "每次詢問"],
+          ["auto_review", "自動審查"],
+          ["full_access", "完全存取"],
         ],
         record.session?.mode || "config",
         (mode) => {
@@ -1013,7 +1013,7 @@
         },
       );
       modeControl.select.title =
-        "Use config uses this session's original configured permission selection.";
+        "「使用設定檔」會沿用此工作階段原本設定的權限選項。";
       controls.append(
         providerControl.group,
         modelControl.group,
@@ -1036,7 +1036,7 @@
         reasoningControl.select,
       ])
         control.setAttribute("aria-describedby", selectionMessage.id);
-      const deletion = button("Delete", remove, "danger-button");
+      const deletion = button("刪除", remove, "danger-button");
       deletion.id = "codeDelete";
       const deletionMessage = element("div", "", "code-control-error");
       deletionMessage.id = "codeDeletionError";
@@ -1046,10 +1046,10 @@
       const deletionGroup = element("div");
       deletionGroup.append(deletion, deletionMessage);
       const header = UI.header(
-        "← Code sessions",
+        "← 程式碼工作階段",
         () => navigate(null),
-        record.session?.title || "Code session",
-        "Code title",
+        record.session?.title || "程式碼工作階段",
+        "工作階段標題",
         (title) => {
           if (
             selected === id &&
@@ -1063,9 +1063,9 @@
       header.append(element("p", "", "code-folder"));
       const transcript = element("div", undefined, "session-transcript");
       transcript.id = "codeTranscript";
-      transcript.setAttribute("aria-label", "Conversation");
+      transcript.setAttribute("aria-label", "對話");
       const older = button(
-        "Load older messages",
+        "載入較早的訊息",
         async () => {
           const oldHeight = transcript.scrollHeight,
             top = transcript.scrollTop;
@@ -1083,7 +1083,7 @@
         "secondary-button session-older",
       );
       older.id = "codeOlder";
-      const activity = element("div", "Thinking…", "code-activity");
+      const activity = element("div", "思考中…", "code-activity");
       activity.id = "codeActivity";
       activity.setAttribute("role", "status");
       activity.hidden = true;
@@ -1091,7 +1091,7 @@
       const composer = UI.composer(
         "code",
         saved(id).draft || "",
-        "Ask Codex to work on this folder…",
+        "請 Codex 處理這個資料夾…",
         (value) => {
           save(id, { ...saved(id), draft: value });
           renderControls();
@@ -1109,14 +1109,14 @@
       root.append(UI.shell(header, message, transcript, composer));
       UI.resizeComposer(composer.querySelector("textarea"));
     } else {
-      const create = button("New code session", newSession, "primary-button");
+      const create = button("新的程式碼工作階段", newSession, "primary-button");
       create.id = "codeNew";
       const header = UI.libraryHeader(
-        "Code sessions",
-        "Work with Codex in a project folder.",
+        "程式碼工作階段",
+        "在專案資料夾中與 Codex 協作。",
         create,
       );
-      const search = UI.search("Search titles and folders", query, (value) => {
+      const search = UI.search("搜尋標題與資料夾", query, (value) => {
         query = value;
         visibleIds = [];
         nextCursor = null;
@@ -1125,7 +1125,7 @@
         void refreshLibrary();
       });
       const more = button(
-        "Load more sessions",
+        "載入更多工作階段",
         async () => {
           libraryLoading = true;
           render();
@@ -1157,7 +1157,7 @@
       notice ||
       availabilityNotice ||
       syncNotice ||
-      (!connected ? "Connecting…" : !synchronized ? "Synchronizing…" : "");
+      (!connected ? "連線中…" : !synchronized ? "同步中…" : "");
     message.hidden = !message.textContent;
     if (!selected) {
       const library = root.querySelector("#codeLibrary");
@@ -1182,7 +1182,7 @@
         card.children[0].textContent = record.session.title;
         card.children[1].textContent = record.session.cwd;
         card.children[2].textContent = busy(record)
-          ? "Running"
+          ? "執行中"
           : record.session.error || record.session.model;
         library.append(card);
       }
@@ -1192,9 +1192,9 @@
             "div",
             synchronized
               ? query
-                ? "No matching sessions."
-                : "Start your first code session."
-              : "Loading sessions…",
+                ? "沒有符合的工作階段。"
+                : "開始你的第一個程式碼工作階段。"
+              : "正在載入工作階段…",
             "session-empty",
           ),
         );
@@ -1245,7 +1245,7 @@
       status.className = `session-generation-status ${run.status}`;
       status.textContent =
         run.error ||
-        (run.status === "interrupted" ? "Turn stopped." : "This turn failed.");
+        (run.status === "interrupted" ? "本輪已停止。" : "本輪執行失敗。");
     }
     renderActivity(outputChanged);
     if (bottom) transcript.scrollTop = transcript.scrollHeight;
@@ -1274,7 +1274,7 @@
     send.hidden = isBusy;
     stop.hidden = !isBusy;
     stop.disabled = !connected || record?.run?.stop_requested;
-    send.textContent = saved(selected).pending ? "Retry Send" : "Send";
+    send.textContent = saved(selected).pending ? "重新傳送" : "傳送";
     send.classList.toggle("startup-busy", selectionLoading(record));
     send.setAttribute("aria-busy", String(selectionLoading(record)));
     send.disabled =
@@ -1292,10 +1292,10 @@
     const deletion = root.querySelector("#codeDelete");
     deletion.textContent =
       record?.session?.status === "delete_uncertain"
-        ? "Check deletion"
+        ? "檢查刪除狀態"
         : record?.session?.status === "deleting"
-          ? "Deleting…"
-          : "Delete";
+          ? "刪除中…"
+          : "刪除";
     deletion.disabled =
       !synchronized ||
       !record?.loaded ||
@@ -1325,7 +1325,7 @@
       providerDraft ? "" : record?.session?.model_name || "",
       disabled,
     );
-    modelControl.input.placeholder = "Choose a model";
+    modelControl.input.placeholder = "選擇模型";
     harnessControl.update(
       harnesses.map((harness) => [harness.id, harness.name]),
       record?.session?.harness || "codex",
@@ -1373,7 +1373,7 @@
     if (!node) {
       node = UI.message(
         item.kind === "user" ? "user" : "assistant",
-        item.kind === "user" ? "You" : "Codex",
+        item.kind === "user" ? "你" : "Codex",
       );
       node.classList.add("code-item");
       node.dataset.id = item.id;
@@ -1384,7 +1384,7 @@
         node.append(content);
       } else if (!["text", "user"].includes(item.kind)) {
         content = element("details", undefined, "code-tool");
-        content.append(element("summary", item.title || "Tool"));
+        content.append(element("summary", item.title || "工具"));
         node.append(content);
       }
       content.append(
@@ -1407,8 +1407,8 @@
         (childReview || item.kind === "auto_review") &&
         !item.complete &&
         !active
-          ? `${childReview ? "Sub-agent " : ""}Auto-review: Result unavailable`
-          : item.title || "Tool";
+          ? `${childReview ? "Sub-agent " : ""}自動審查：無法取得結果`
+          : item.title || "工具";
     }
     const content = node.querySelector(".code-prose"),
       value = item.html ?? item.text;
@@ -1447,12 +1447,12 @@
       prompt.error ||
       (!records.get(selected)?.activePrompts.get(prompt.id)?.active &&
       ["pending", "answering"].includes(prompt.status)
-        ? "No longer active"
+        ? "已失效"
         : "") ||
       {
-        answering: "Answer sent…",
-        resolved: "Resolved",
-        expired: "No longer active",
+        answering: "已送出回答…",
+        resolved: "已處理",
+        expired: "已失效",
       }[prompt.status] ||
       "";
   }
@@ -1510,12 +1510,12 @@
       });
       const scope = element("select");
       scope.append(
-        new Option("This turn", "turn"),
-        new Option("This session", "session"),
+        new Option("本輪", "turn"),
+        new Option("此工作階段", "session"),
       );
-      label(form, "Allow for", scope);
+      label(form, "允許範圍", scope);
       actions.append(
-        button("Allow selected", () => {
+        button("允許所選項目", () => {
           void answer({
             selected: checks
               .filter((input) => input.checked)
@@ -1524,7 +1524,7 @@
           });
         }),
       );
-      choice("Decline", { selected: [], scope: "turn" });
+      choice("拒絕", { selected: [], scope: "turn" });
     } else if (prompt.kind === "questions") {
       const readers = prompt.form.questions.map((question) => {
         const field = element("fieldset");
@@ -1558,12 +1558,12 @@
             radio.value = "__other__";
             radios.push(radio);
             const otherLabel = element("label", undefined, "code-choice");
-            otherLabel.append(radio, document.createTextNode("Other"));
+            otherLabel.append(radio, document.createTextNode("其他"));
             field.append(otherLabel);
             other = element("input");
             other.type = question.secret ? "password" : "text";
             other.autocomplete = "off";
-            label(field, "Your answer", other);
+            label(field, "你的回答", other);
             other.addEventListener("input", () => {
               radio.checked = true;
             });
@@ -1581,12 +1581,12 @@
         input.type = question.secret ? "password" : "text";
         input.required = true;
         input.autocomplete = "off";
-        label(field, question.header || "Your answer", input);
+        label(field, question.header || "你的回答", input);
         return () => [question.id, [input.value]];
       });
       actions.append(
         button(
-          "Submit answers",
+          "送出回答",
           () => {
             if (form.reportValidity())
               void answer({
@@ -1602,20 +1602,20 @@
         try {
           const url = new URL(prompt.form.url);
           if (["https:", "http:"].includes(url.protocol)) {
-            const link = element("a", "Open tool request");
+            const link = element("a", "開啟工具請求");
             link.href = url.href;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             form.append(link);
           } else throw new Error();
         } catch {
-          form.append(element("p", "This tool supplied an unsupported link."));
+          form.append(element("p", "此工具提供了不支援的連結。"));
         }
       } else if (prompt.form.unsupported)
         form.append(
           element(
             "p",
-            "This tool's form cannot be displayed. Decline or cancel this request.",
+            "無法顯示此工具的表單，請拒絕或取消此請求。",
           ),
         );
       else
@@ -1623,7 +1623,7 @@
           const input = element(field.options?.length ? "select" : "input");
           if (field.options?.length) {
             input.multiple = field.type === "array";
-            if (!input.multiple) input.append(new Option("Choose…", ""));
+            if (!input.multiple) input.append(new Option("請選擇…", ""));
             field.options.forEach((option, index) =>
               input.append(new Option(option.label, String(index))),
             );
@@ -1671,7 +1671,7 @@
       if (!prompt.form.unsupported)
         actions.append(
           button(
-            "Submit",
+            "送出",
             () => {
               if (form.reportValidity())
                 void answer({
@@ -1684,8 +1684,8 @@
             "primary-button",
           ),
         );
-      choice("Decline", { action: "decline" });
-      choice("Cancel request", { action: "cancel" });
+      choice("拒絕", { action: "decline" });
+      choice("取消請求", { action: "cancel" });
     }
     form.append(actions);
   }

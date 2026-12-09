@@ -33,7 +33,7 @@ def provider_config_status(
                     **metadata,
                     "kind": "connected_account",
                     "status": "disconnected",
-                    "label": "Not connected",
+                    "label": "未連線",
                     "settings_keys": settings_keys,
                 }
             )
@@ -57,9 +57,7 @@ def provider_config_status(
                     "status": "missing_url"
                     if missing_configuration_keys
                     else "configured",
-                    "label": "Missing URL"
-                    if missing_configuration_keys
-                    else "Configured",
+                    "label": "缺少網址" if missing_configuration_keys else "已設定",
                     "base_url": base_url or descriptor.default_base_url or "",
                     "configuration_keys": configuration_keys,
                     "missing_configuration_keys": missing_configuration_keys,
@@ -82,11 +80,11 @@ def provider_config_status(
                     else "missing_config"
                 ),
                 "label": (
-                    "Configured"
+                    "已設定"
                     if configured
-                    else "Missing key"
+                    else "缺少金鑰"
                     if missing_key
-                    else "Missing configuration"
+                    else "缺少設定"
                 ),
                 "configuration_keys": configuration_keys,
                 "missing_configuration_keys": missing_configuration_keys,

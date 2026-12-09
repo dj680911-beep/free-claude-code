@@ -37,13 +37,13 @@ def test_remote_status_exposes_ordered_configuration_targets() -> None:
         "logo_filename": "nvidia-color.svg",
         "kind": "remote",
         "status": "missing_key",
-        "label": "Missing key",
+        "label": "缺少金鑰",
         "configuration_keys": ["NVIDIA_NIM_API_KEY"],
         "missing_configuration_keys": ["NVIDIA_NIM_API_KEY"],
         "settings_keys": ["NVIDIA_NIM_API_KEY", "NVIDIA_NIM_PROXY"],
     }
     assert configured["status"] == "configured"
-    assert configured["label"] == "Configured"
+    assert configured["label"] == "已設定"
     assert configured["configuration_keys"] == ["NVIDIA_NIM_API_KEY"]
     assert configured["missing_configuration_keys"] == []
     assert "configuration" not in configured
@@ -77,10 +77,10 @@ def test_local_status_keeps_configuration_separate_from_reachability() -> None:
     )
 
     assert missing["status"] == "missing_url"
-    assert missing["label"] == "Missing URL"
+    assert missing["label"] == "缺少網址"
     assert missing["missing_configuration_keys"] == ["LM_STUDIO_BASE_URL"]
     assert configured["status"] == "configured"
-    assert configured["label"] == "Configured"
+    assert configured["label"] == "已設定"
     assert configured["configuration_keys"] == ["LM_STUDIO_BASE_URL"]
     assert configured["missing_configuration_keys"] == []
 

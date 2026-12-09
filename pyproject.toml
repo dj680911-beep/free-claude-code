@@ -137,6 +137,8 @@ ignore = [
     "B008",  # FastAPI Depends() in argument defaults is intentional
     "RUF006",  # fire-and-forget tasks intentionally not awaited
 ]
+# Traditional Chinese (zh-TW) UI strings use full-width punctuation.
+allowed-confusables = ["，", "（", "）", "：", "；"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["free_claude_code", "smoke"]

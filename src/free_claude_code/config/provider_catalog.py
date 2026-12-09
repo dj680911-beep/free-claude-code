@@ -238,11 +238,8 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
             ProviderOption(
                 name="workspace_id",
                 env="ANTHROPIC_WORKSPACE_ID",
-                label="Anthropic Workspace ID",
-                description=(
-                    "Optional for workspace-scoped keys. "
-                    "Required for multi-workspace API keys."
-                ),
+                label="Anthropic 工作區 ID",
+                description=("工作區範圍的金鑰可不填；多工作區 API 金鑰則必填。"),
             ),
         ),
         native_messages_passthrough=True,
@@ -421,20 +418,18 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
             ProviderOption(
                 name="project_id",
                 env="VERTEX_PROJECT_ID",
-                label="Google Cloud Project ID",
+                label="Google Cloud 專案 ID",
                 description=(
-                    "Google Cloud project used for Vertex AI. Authentication uses "
-                    "Application Default Credentials (ADC)."
+                    "用於 Vertex AI 的 Google Cloud 專案。驗證使用應用程式預設憑證（ADC）。"
                 ),
                 required=True,
             ),
             ProviderOption(
                 name="location",
                 env="VERTEX_LOCATION",
-                label="Vertex AI Location",
+                label="Vertex AI 區域",
                 description=(
-                    "Use global for the global Vertex AI endpoint or a region such as "
-                    "us-central1."
+                    "填 global 使用全球 Vertex AI 端點，或填區域名稱，例如 us-central1。"
                 ),
                 default="global",
             ),
@@ -633,10 +628,9 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
             ProviderOption(
                 name="account_id",
                 env="CLOUDFLARE_ACCOUNT_ID",
-                label="Cloudflare Account ID",
+                label="Cloudflare 帳戶 ID",
                 description=(
-                    "Cloudflare account ID used to build the /accounts/{id}/ai/v1 "
-                    "endpoint."
+                    "用來組成 /accounts/{id}/ai/v1 端點的 Cloudflare 帳戶 ID。"
                 ),
                 required=True,
             ),

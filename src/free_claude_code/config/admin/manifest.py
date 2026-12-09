@@ -16,14 +16,14 @@ def _reasoning_options(
     preferences: tuple[ReasoningPreference, ...],
 ) -> tuple[ConfigOptionSpec, ...]:
     labels = {
-        ReasoningPreference.INHERIT: "Inherit",
-        ReasoningPreference.OFF: "Off",
-        ReasoningPreference.CLIENT: "From client",
-        ReasoningPreference.LOW: "Low",
-        ReasoningPreference.MEDIUM: "Medium",
-        ReasoningPreference.HIGH: "High",
-        ReasoningPreference.XHIGH: "X-High",
-        ReasoningPreference.MAX: "Max",
+        ReasoningPreference.INHERIT: "沿用預設",
+        ReasoningPreference.OFF: "關閉",
+        ReasoningPreference.CLIENT: "依用戶端",
+        ReasoningPreference.LOW: "低",
+        ReasoningPreference.MEDIUM: "中",
+        ReasoningPreference.HIGH: "高",
+        ReasoningPreference.XHIGH: "極高",
+        ReasoningPreference.MAX: "最高",
     }
     return tuple(
         ConfigOptionSpec(preference.value, labels[preference])
@@ -34,44 +34,44 @@ def _reasoning_options(
 SECTIONS: tuple[ConfigSectionSpec, ...] = (
     ConfigSectionSpec(
         "providers",
-        "Providers",
-        "Provider keys, local endpoints, and proxy settings.",
+        "供應商",
+        "供應商金鑰、本機端點與代理伺服器設定。",
     ),
     ConfigSectionSpec(
         "models",
-        "Model Routing",
-        "Choose a model and effort together. Tier overrides can inherit the defaults.",
+        "模型路由",
+        "同時選擇模型與推理強度。各等級的覆寫設定可沿用預設值。",
     ),
     ConfigSectionSpec(
         "runtime",
-        "Runtime",
-        "Server API token, rate limits, timeouts, and process settings.",
+        "執行環境",
+        "伺服器 API 權杖、速率限制、逾時與程序設定。",
     ),
     ConfigSectionSpec(
         "messaging",
-        "Messaging",
-        "Discord, Telegram, CLI workspace, and session settings.",
+        "訊息平台",
+        "Discord、Telegram、CLI 工作區與工作階段設定。",
     ),
     ConfigSectionSpec(
         "voice",
-        "Voice",
-        "Voice note transcription settings.",
+        "語音",
+        "語音訊息轉文字設定。",
     ),
     ConfigSectionSpec(
         "web_tools",
-        "Web Tools",
-        "Local Anthropic web_search and web_fetch behavior.",
+        "網路工具",
+        "本機 Anthropic web_search 與 web_fetch 的行為。",
     ),
     ConfigSectionSpec(
         "diagnostics",
-        "Diagnostics",
-        "Logging and debugging flags.",
+        "診斷",
+        "記錄與除錯選項。",
         advanced=True,
     ),
     ConfigSectionSpec(
         "smoke",
-        "Smoke Tests",
-        "Optional live smoke-test model overrides.",
+        "冒煙測試",
+        "選填的即時冒煙測試模型覆寫。",
         advanced=True,
     ),
 )
@@ -80,181 +80,172 @@ SECTIONS: tuple[ConfigSectionSpec, ...] = (
 _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ConfigFieldSpec(
         "MODEL",
-        "Default Model",
+        "預設模型",
         "models",
         "model",
-        description="Provider/model used when no tier-specific override applies.",
+        description="沒有套用任何等級覆寫時所使用的供應商/模型。",
     ),
     ConfigFieldSpec(
         "MODEL_FABLE",
-        "Fable Override",
+        "Fable 覆寫",
         "models",
         "optional_model",
-        description="Select None to use the Default Model for Fable requests.",
+        description="選擇 None 則 Fable 請求使用預設模型。",
     ),
     ConfigFieldSpec(
         "MODEL_OPUS",
-        "Opus Override",
+        "Opus 覆寫",
         "models",
         "optional_model",
-        description="Select None to use the Default Model for Opus requests.",
+        description="選擇 None 則 Opus 請求使用預設模型。",
     ),
     ConfigFieldSpec(
         "MODEL_SONNET",
-        "Sonnet Override",
+        "Sonnet 覆寫",
         "models",
         "optional_model",
-        description="Select None to use the Default Model for Sonnet requests.",
+        description="選擇 None 則 Sonnet 請求使用預設模型。",
     ),
     ConfigFieldSpec(
         "MODEL_HAIKU",
-        "Haiku Override",
+        "Haiku 覆寫",
         "models",
         "optional_model",
-        description="Select None to use the Default Model for Haiku requests.",
+        description="選擇 None 則 Haiku 請求使用預設模型。",
     ),
     ConfigFieldSpec(
         "MODEL_FALLBACKS",
-        "Fallback Models",
+        "備援模型",
         "models",
         "model_list",
         options=_reasoning_options(FALLBACK_REASONING_PREFERENCES),
         description=(
-            "Tried in order when the selected provider/model fails before output "
-            "starts. Applies to every client. One request may reach multiple "
-            "providers and consume usage at each. Native Anthropic Messages requests "
-            "use only other Anthropic models as fallbacks."
+            "當所選的供應商/模型在開始輸出前失敗時，依序嘗試這些模型。適用於所有用戶端。一個請求可能會送到多個供應商，並在每個供應商消耗用量。原生 Anthropic Messages 請求只會以其他 Anthropic 模型作為備援。"
         ),
     ),
     ConfigFieldSpec(
         "REASONING_POLICY",
-        "Default Effort",
+        "預設推理強度",
         "models",
         "select",
         options=_reasoning_options(ROOT_REASONING_PREFERENCES),
         description=(
-            "Used by inherited routes and direct provider/model requests. From client "
-            "preserves CLI effort. Native Anthropic primary requests use client "
-            "thinking controls."
+            "供沿用預設的路由與直接指定供應商/模型的請求使用。「依用戶端」會保留 CLI 的推理強度。原生 Anthropic 主要請求使用用戶端的思考控制。"
         ),
     ),
     ConfigFieldSpec(
         "REASONING_FABLE",
-        "Fable Effort",
+        "Fable 推理強度",
         "models",
         "select",
         options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
     ),
     ConfigFieldSpec(
         "REASONING_OPUS",
-        "Opus Effort",
+        "Opus 推理強度",
         "models",
         "select",
         options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
     ),
     ConfigFieldSpec(
         "REASONING_SONNET",
-        "Sonnet Effort",
+        "Sonnet 推理強度",
         "models",
         "select",
         options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
     ),
     ConfigFieldSpec(
         "REASONING_HAIKU",
-        "Haiku Effort",
+        "Haiku 推理強度",
         "models",
         "select",
         options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
     ),
     ConfigFieldSpec(
         "PROXY_AUTH_ENABLED",
-        "Require API Authentication",
+        "要求 API 驗證",
         "runtime",
         "boolean",
         restart_required=True,
-        description="Require the retained API/CLI token on FCC API routes.",
+        description="在 FCC API 路由上要求使用保留的 API/CLI 權杖。",
     ),
     ConfigFieldSpec(
         "ANTHROPIC_AUTH_TOKEN",
-        "API/CLI Auth Token",
+        "API/CLI 驗證權杖",
         "runtime",
         "secret",
         secret=True,
         restart_required=True,
-        description=(
-            "Retained non-empty token passed to every harness. Authentication can be "
-            "disabled without clearing it."
-        ),
+        description=("保留的非空權杖，會傳給每個代理工具。可以停用驗證而不清除權杖。"),
     ),
     ConfigFieldSpec(
         "PROVIDER_RATE_LIMIT",
-        "Provider Rate Limit",
+        "供應商速率限制",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "PROVIDER_RATE_WINDOW",
-        "Provider Rate Window",
+        "供應商速率時間窗",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "PROVIDER_MAX_CONCURRENCY",
-        "Provider Max Concurrency",
+        "供應商最大並行數",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "PROVIDER_MAX_ATTEMPTS",
-        "Provider Max Attempts",
+        "供應商最大嘗試次數",
         "runtime",
         "number",
         description=(
-            "Total tries per model for one request, including the first. Retries, "
-            "mid-stream continuations, and model discovery all count against it."
+            "單一請求對每個模型的總嘗試次數（含第一次）。重試、串流中途續傳與模型探索都會計入。"
         ),
     ),
     ConfigFieldSpec(
         "HTTP_READ_TIMEOUT",
-        "HTTP Read Timeout",
+        "HTTP 讀取逾時",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "HTTP_WRITE_TIMEOUT",
-        "HTTP Write Timeout",
+        "HTTP 寫入逾時",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "HTTP_CONNECT_TIMEOUT",
-        "HTTP Connect Timeout",
+        "HTTP 連線逾時",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "HOST",
-        "Server Host",
+        "伺服器主機",
         "runtime",
         restart_required=True,
     ),
     ConfigFieldSpec(
         "PORT",
-        "Server Port",
+        "伺服器連接埠",
         "runtime",
         "number",
         restart_required=True,
     ),
     ConfigFieldSpec(
         "FCC_OPEN_BROWSER",
-        "Open Admin on Startup",
+        "啟動時開啟管理介面",
         "runtime",
         "boolean",
-        description="Open the Admin UI after the next fcc-server launch becomes healthy.",
+        description="下次 fcc-server 啟動且狀態正常後，自動開啟管理介面。",
     ),
     ConfigFieldSpec(
         "MESSAGING_PLATFORM",
-        "Messaging Platform",
+        "訊息平台",
         "messaging",
         "select",
         options=("telegram", "discord", "none"),
@@ -262,21 +253,21 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "MESSAGING_RATE_LIMIT",
-        "Messaging Rate Limit",
+        "訊息速率限制",
         "messaging",
         "number",
         session_sensitive=True,
     ),
     ConfigFieldSpec(
         "MESSAGING_RATE_WINDOW",
-        "Messaging Rate Window",
+        "訊息速率時間窗",
         "messaging",
         "number",
         session_sensitive=True,
     ),
     ConfigFieldSpec(
         "TELEGRAM_BOT_TOKEN",
-        "Telegram Bot Token",
+        "Telegram Bot 權杖",
         "messaging",
         "secret",
         secret=True,
@@ -284,22 +275,22 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "ALLOWED_TELEGRAM_USER_ID",
-        "Allowed Telegram User ID",
+        "允許的 Telegram 使用者 ID",
         "messaging",
         session_sensitive=True,
     ),
     ConfigFieldSpec(
         "TELEGRAM_PROXY_URL",
-        "Telegram Proxy URL",
+        "Telegram 代理伺服器網址",
         "messaging",
         "secret",
         secret=True,
         session_sensitive=True,
-        description="Optional Telegram-only proxy, e.g. socks5://127.0.0.1:1080.",
+        description="選填，僅供 Telegram 使用的代理伺服器，例如 socks5://127.0.0.1:1080。",
     ),
     ConfigFieldSpec(
         "DISCORD_BOT_TOKEN",
-        "Discord Bot Token",
+        "Discord Bot 權杖",
         "messaging",
         "secret",
         secret=True,
@@ -307,19 +298,19 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "ALLOWED_DISCORD_CHANNELS",
-        "Allowed Discord Channels",
+        "允許的 Discord 頻道",
         "messaging",
         session_sensitive=True,
     ),
     ConfigFieldSpec(
         "ALLOWED_DIR",
-        "Allowed Directory",
+        "允許的目錄",
         "messaging",
         session_sensitive=True,
     ),
     ConfigFieldSpec(
         "MAX_MESSAGE_LOG_ENTRIES_PER_CHAT",
-        "Max Tracked Messages Per Chat",
+        "每個聊天最多追蹤的訊息數",
         "messaging",
         "number",
         advanced=True,
@@ -327,14 +318,14 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "VOICE_NOTE_ENABLED",
-        "Voice Notes",
+        "語音訊息",
         "voice",
         "boolean",
         session_sensitive=True,
     ),
     ConfigFieldSpec(
         "WHISPER_DEVICE",
-        "Whisper Device",
+        "Whisper 運算裝置",
         "voice",
         "select",
         options=("cpu", "cuda", "nvidia_nim"),
@@ -342,34 +333,33 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "WHISPER_MODEL",
-        "Whisper Model",
+        "Whisper 模型",
         "voice",
         session_sensitive=True,
     ),
     ConfigFieldSpec(
         "ENABLE_WEB_SERVER_TOOLS",
-        "Web Server Tools",
+        "網路伺服器工具",
         "web_tools",
         "boolean",
         description=(
-            "Let Claude Code use WebSearch through FCC and allow forced local web "
-            "tools. Disable to prevent local web access."
+            "讓 Claude Code 透過 FCC 使用 WebSearch，並允許強制使用本機網路工具。停用即可禁止本機上網。"
         ),
     ),
     ConfigFieldSpec(
         "WEB_FETCH_ALLOWED_SCHEMES",
-        "Allowed Web Fetch Schemes",
+        "允許的網頁擷取協定",
         "web_tools",
     ),
     ConfigFieldSpec(
         "WEB_FETCH_ALLOW_PRIVATE_NETWORKS",
-        "Allow Private Networks",
+        "允許私人網路",
         "web_tools",
         "boolean",
     ),
     ConfigFieldSpec(
         "LOG_LEVEL",
-        "Log Level",
+        "記錄等級",
         "diagnostics",
         "select",
         options=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
@@ -378,7 +368,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "DEBUG_PLATFORM_EDITS",
-        "Debug Platform Edits",
+        "除錯：平台編輯",
         "diagnostics",
         "boolean",
         advanced=True,
@@ -386,7 +376,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "DEBUG_SUBAGENT_STACK",
-        "Debug Subagent Stack",
+        "除錯：子代理堆疊",
         "diagnostics",
         "boolean",
         advanced=True,
@@ -394,7 +384,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "LOG_RAW_API_PAYLOADS",
-        "Log Raw API Payloads",
+        "記錄原始 API 酬載",
         "diagnostics",
         "boolean",
         advanced=True,
@@ -402,14 +392,14 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "LOG_RAW_SSE_EVENTS",
-        "Log Raw SSE Events",
+        "記錄原始 SSE 事件",
         "diagnostics",
         "boolean",
         advanced=True,
     ),
     ConfigFieldSpec(
         "LOG_API_ERROR_TRACEBACKS",
-        "Log API Error Tracebacks",
+        "記錄 API 錯誤追蹤",
         "diagnostics",
         "boolean",
         advanced=True,
@@ -417,7 +407,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "LOG_RAW_MESSAGING_CONTENT",
-        "Log Raw Messaging Content",
+        "記錄原始訊息內容",
         "diagnostics",
         "boolean",
         advanced=True,
@@ -425,7 +415,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "LOG_RAW_CLI_DIAGNOSTICS",
-        "Log Raw CLI Diagnostics",
+        "記錄原始 CLI 診斷資訊",
         "diagnostics",
         "boolean",
         advanced=True,
@@ -433,7 +423,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "LOG_MESSAGING_ERROR_DETAILS",
-        "Log Messaging Error Details",
+        "記錄訊息錯誤詳情",
         "diagnostics",
         "boolean",
         advanced=True,
@@ -441,31 +431,31 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "FCC_SMOKE_MODEL_MISTRAL_REASONING",
-        "Smoke Mistral Reasoning Model",
+        "冒煙測試 Mistral 推理模型",
         "smoke",
         advanced=True,
     ),
     ConfigFieldSpec(
         "FCC_SMOKE_NIM_MODELS",
-        "Smoke NIM Models",
+        "冒煙測試 NIM 模型",
         "smoke",
         advanced=True,
     ),
     ConfigFieldSpec(
         "FCC_SMOKE_NIM_EXTRA_MODELS",
-        "Smoke NIM Extra Models",
+        "冒煙測試 NIM 額外模型",
         "smoke",
         advanced=True,
     ),
     ConfigFieldSpec(
         "FCC_SMOKE_OPENROUTER_FREE_MODELS",
-        "Smoke OpenRouter Free Models",
+        "冒煙測試 OpenRouter 免費模型",
         "smoke",
         advanced=True,
     ),
     ConfigFieldSpec(
         "FCC_SMOKE_OPENROUTER_FREE_EXTRA_MODELS",
-        "Smoke OpenRouter Free Extra Models",
+        "冒煙測試 OpenRouter 免費額外模型",
         "smoke",
         advanced=True,
     ),
@@ -476,7 +466,7 @@ def _catalog_smoke_fields() -> tuple[ConfigFieldSpec, ...]:
     return tuple(
         ConfigFieldSpec(
             key=f"FCC_SMOKE_MODEL_{provider_id.upper()}",
-            label=f"Smoke {descriptor.display_name} Model",
+            label=f"冒煙測試 {descriptor.display_name} 模型",
             section_id="smoke",
             advanced=True,
         )

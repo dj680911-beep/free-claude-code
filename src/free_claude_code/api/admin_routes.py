@@ -533,7 +533,7 @@ async def _check_local_provider(
         return {
             "provider_id": provider_id,
             "status": "missing_url",
-            "label": "Missing URL",
+            "label": "缺少網址",
             "base_url": base_url,
             "probe_path": path,
             "latency_ms": None,
@@ -549,7 +549,7 @@ async def _check_local_provider(
         return {
             "provider_id": provider_id,
             "status": "reachable" if ok else "offline",
-            "label": "Reachable" if ok else "Offline",
+            "label": "可連線" if ok else "離線",
             "base_url": base_url,
             "status_code": response.status_code,
             "probe_path": path,
@@ -566,7 +566,7 @@ async def _check_local_provider(
         return {
             "provider_id": provider_id,
             "status": "offline",
-            "label": "Offline",
+            "label": "離線",
             "base_url": base_url,
             "message": message,
             "probe_path": path,

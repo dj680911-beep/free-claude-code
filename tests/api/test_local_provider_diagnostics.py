@@ -81,7 +81,7 @@ def test_local_probe_reports_the_requested_endpoint_and_elapsed_time(
     assert response.json() == {
         "provider_id": provider_id,
         "status": "reachable",
-        "label": "Reachable",
+        "label": "可連線",
         "base_url": provider_url,
         "status_code": 200,
         "probe_path": probe_path,
@@ -125,7 +125,7 @@ def test_local_probe_preserves_http_status_without_returning_response_content(
     payload = response_object(response)
     reachable = 200 <= status_code < 300
     assert payload["status"] == ("reachable" if reachable else "offline")
-    assert payload["label"] == ("Reachable" if reachable else "Offline")
+    assert payload["label"] == ("可連線" if reachable else "離線")
     assert payload["status_code"] == status_code
     assert payload["error_type"] == (None if reachable else "http_error")
     assert payload["probe_path"] == "/models"
@@ -158,7 +158,7 @@ def test_local_probe_returns_safe_failure_categories(
     assert len(requests) == 1
     payload = response_object(response)
     assert payload["status"] == "offline"
-    assert payload["label"] == "Offline"
+    assert payload["label"] == "離線"
     assert payload["error_type"] == error_type
     assert payload["probe_path"] == "/models"
     assert payload["latency_ms"] == pytest.approx(12.5)
@@ -189,7 +189,7 @@ def test_missing_local_url_has_no_network_probe_or_elapsed_time(
     assert response.json() == {
         "provider_id": "lmstudio",
         "status": "missing_url",
-        "label": "Missing URL",
+        "label": "缺少網址",
         "base_url": provider_url,
         "probe_path": "/models",
         "latency_ms": None,

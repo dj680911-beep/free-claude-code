@@ -255,11 +255,11 @@ def test_admin_page_uses_installed_version(
     response = _local_client(create_test_app()).get("/admin")
 
     assert response.status_code == 200
-    assert "<p>Server Control · v9.8.7</p>" in response.text
+    assert "<p>伺服器控制台 · v9.8.7</p>" in response.text
     assert 'href="https://github.com/Alishahryar1/free-claude-code"' in response.text
     assert 'target="_blank"' in response.text
     assert 'rel="noopener noreferrer"' in response.text
-    assert 'aria-label="Open Free Claude Code on GitHub"' in response.text
+    assert 'aria-label="在 GitHub 上開啟 Free Claude Code"' in response.text
     assert 'src="/admin/assets/9.8.7/app-icon.svg"' in response.text
     assert 'href="/admin/assets/9.8.7/admin.css"' in response.text
     assert 'href="/admin/assets/9.8.7/code_sessions.css"' in response.text
@@ -771,7 +771,7 @@ def test_admin_static_model_combobox_preserves_custom_slugs_and_none_semantics()
     )
 
     assert '? ["None", ...state.modelOptions]' in script
-    assert "You can still enter a custom slug." in script
+    assert "你仍可輸入自訂模型代號。" in script
     assert 'input.dataset.fieldType === "optional_model"' in script
     assert "return null;" in script
     assert "await hydrateModelOptions();" in script
@@ -882,19 +882,15 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
         for field in array_payload(body["fields"])
         if object_payload(field)["key"] == "MODEL_FALLBACKS"
     )
-    assert object_payload(fallback_field)["label"] == "Fallback Models"
+    assert object_payload(fallback_field)["label"] == "備援模型"
     assert object_payload(fallback_field)["value"] is None
     assert object_payload(fallback_field)["nullable"] is True
     assert object_payload(fallback_field)["restart_required"] is False
-    assert "fails before output" in string_payload(
+    assert "開始輸出前失敗" in string_payload(
         object_payload(fallback_field)["description"]
     )
-    assert "every client" in string_payload(
-        object_payload(fallback_field)["description"]
-    )
-    assert "multiple providers" in string_payload(
-        object_payload(fallback_field)["description"]
-    )
+    assert "所有用戶端" in string_payload(object_payload(fallback_field)["description"])
+    assert "多個供應商" in string_payload(object_payload(fallback_field)["description"])
     reasoning_policy = next(
         field
         for field in array_payload(body["fields"])
@@ -904,13 +900,13 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
     assert object_payload(reasoning_policy)["type"] == "select"
     assert object_payload(reasoning_policy)["value"] == "client"
     assert object_payload(reasoning_policy)["options"] == [
-        {"value": "off", "label": "Off"},
-        {"value": "client", "label": "From client"},
-        {"value": "low", "label": "Low"},
-        {"value": "medium", "label": "Medium"},
-        {"value": "high", "label": "High"},
-        {"value": "xhigh", "label": "X-High"},
-        {"value": "max", "label": "Max"},
+        {"value": "off", "label": "關閉"},
+        {"value": "client", "label": "依用戶端"},
+        {"value": "low", "label": "低"},
+        {"value": "medium", "label": "中"},
+        {"value": "high", "label": "高"},
+        {"value": "xhigh", "label": "極高"},
+        {"value": "max", "label": "最高"},
     ]
     route_reasoning = next(
         field
@@ -918,7 +914,7 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
         if object_payload(field)["key"] == "REASONING_FABLE"
     )
     assert object_payload(route_reasoning)["options"] == [
-        {"value": "inherit", "label": "Inherit"},
+        {"value": "inherit", "label": "沿用預設"},
         *array_payload(object_payload(reasoning_policy)["options"]),
     ]
     assert all(

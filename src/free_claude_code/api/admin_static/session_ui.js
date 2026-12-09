@@ -79,14 +79,14 @@
   }
   function modelControl(id, value, values, registry, onSelect) {
     const group = node("div", "session-control session-model-control"),
-      label = node("label", "", "Model");
+      label = node("label", "", "模型");
     label.htmlFor = id;
     const input = node("input", "session-model-input");
     input.id = id;
     input.type = "text";
     input.autocomplete = "off";
     input.value = value;
-    input.setAttribute("aria-label", "Selected model");
+    input.setAttribute("aria-label", "已選模型");
     let committed = value,
       optionsSignature = JSON.stringify(values());
     const combobox = new window.FccModelCombobox(input, {
@@ -95,7 +95,7 @@
       values,
       registry,
       emptyMessage: () =>
-        values().length ? "No matching models." : "No models available.",
+        values().length ? "沒有符合的模型。" : "沒有可用的模型。",
       onSelect: (model) => {
         committed = model;
         onSelect(model);
@@ -148,16 +148,16 @@
   function composer(id, draft, placeholder, onInput, onSend, onStop) {
     const element = node("div", "session-composer"),
       textarea = node("textarea");
-    textarea.id = `${id}Composer`;
+    textarea.id = `${id}輸入區`;
     textarea.rows = 2;
     textarea.value = draft;
     textarea.placeholder = placeholder;
-    textarea.setAttribute("aria-label", "Message");
+    textarea.setAttribute("aria-label", "訊息");
     const actions = node("div", "session-composer-actions");
-    const send = button("Send", "primary-button", onSend),
-      stop = button("Stop", "danger-button", onStop);
-    send.id = `${id}Send`;
-    stop.id = `${id}Stop`;
+    const send = button("傳送", "primary-button", onSend),
+      stop = button("停止", "danger-button", onStop);
+    send.id = `${id}傳送`;
+    stop.id = `${id}停止`;
     stop.hidden = true;
     textarea.addEventListener("input", () => {
       resizeComposer(textarea);
@@ -180,7 +180,7 @@
   }
   function thinking() {
     const element = node("details", "session-thinking");
-    element.append(node("summary", "", "Thinking"));
+    element.append(node("summary", "", "思考過程"));
     return element;
   }
   function resizeComposer(textarea) {

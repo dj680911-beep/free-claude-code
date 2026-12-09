@@ -18,336 +18,280 @@ class ProviderFieldOverride(TypedDict, total=False):
 
 _PROVIDER_FIELD_OVERRIDES: dict[str, ProviderFieldOverride] = {
     "ANTHROPIC_API_KEY": {
-        "description": "Anthropic API access with separate usage billing. Messages requests use Anthropic tools and client thinking controls. Native fallback uses other Anthropic models. FCC local web tools apply to compatibility routes.",
+        "description": "Anthropic API 存取，用量另外計費。Messages 請求使用 Anthropic 工具與用戶端思考控制。原生備援會使用其他 Anthropic 模型。FCC 本機網路工具適用於相容路由。",
     },
     "OPENAI_API_KEY": {
-        "label": "OpenAI API Keys",
-        "description": "API key for the OpenAI Platform. Separate from ChatGPT sign-in.",
+        "label": "OpenAI API 金鑰",
+        "description": "OpenAI Platform 的 API 金鑰，與 ChatGPT 登入分開。",
     },
     "OPENAI_PROXY": {
         "description": (
-            "Optional network proxy. Leave blank unless you use one. "
-            "Used for OpenAI sign-in and ChatGPT Codex requests. "
-            "Changing it restarts FCC."
+            "選填的網路代理伺服器，沒有使用就留空。用於 OpenAI 登入與 ChatGPT Codex 請求。變更後會重新啟動 FCC。"
         ),
         "restart_required": True,
     },
     "AZURE_OPENAI_API_KEY": {
-        "description": "API key for the Azure OpenAI resource.",
+        "description": "Azure OpenAI 資源的 API 金鑰。",
     },
     "AZURE_OPENAI_BASE_URL": {
         "description": (
-            "Resource-specific OpenAI v1 base URL, for example "
-            "https://YOUR-RESOURCE-NAME.openai.azure.com/openai/v1/."
+            "資源專屬的 OpenAI v1 基礎網址，例如 https://YOUR-RESOURCE-NAME.openai.azure.com/openai/v1/。"
         ),
     },
     "NVIDIA_NIM_API_KEY": {
-        "label": "NVIDIA NIM API Keys",
-        "description": "Used by NVIDIA NIM chat and optional NIM voice transcription.",
+        "label": "NVIDIA NIM API 金鑰",
+        "description": "用於 NVIDIA NIM 聊天，以及選用的 NIM 語音轉文字。",
     },
     "MISTRAL_API_KEY": {
-        "label": "Mistral API Keys",
+        "label": "Mistral API 金鑰",
         "description": (
-            "Mistral La Plateforme (api.mistral.ai); Experiment plan is free tier with rate limits."
+            "Mistral La Plateforme（api.mistral.ai）；Experiment 方案為有速率限制的免費方案。"
         ),
     },
     "CODESTRAL_API_KEY": {
-        "label": "Codestral API Keys",
+        "label": "Codestral API 金鑰",
         "description": (
-            "Mistral Codestral endpoint (codestral.mistral.ai); distinct from Mistral "
-            "La Plateforme ``MISTRAL_API_KEY``. See Mistral docs for coding/FIM domains."
+            "Mistral Codestral 端點（codestral.mistral.ai），與 Mistral La Plateforme 的 ``MISTRAL_API_KEY`` 不同。程式碼/FIM 網域請參考 Mistral 文件。"
         ),
     },
     "OPENCODE_API_KEY": {
-        "label": "OpenCode API Keys",
+        "label": "OpenCode API 金鑰",
         "description": (
-            "OpenCode Zen curated gateway (opencode.ai/zen/v1) and OpenCode Go subscription "
-            "gateway (opencode.ai/zen/go/v1); single key from opencode.ai/auth."
+            "OpenCode Zen 精選閘道（opencode.ai/zen/v1）與 OpenCode Go 訂閱閘道（opencode.ai/zen/go/v1）；共用一組來自 opencode.ai/auth 的金鑰。"
         ),
     },
     "AI_GATEWAY_API_KEY": {
-        "label": "Vercel AI Gateway API Keys",
+        "label": "Vercel AI Gateway API 金鑰",
         "description": (
-            "Vercel AI Gateway API key for the OpenAI-compatible endpoint at "
-            "ai-gateway.vercel.sh/v1."
+            "Vercel AI Gateway API 金鑰，用於 ai-gateway.vercel.sh/v1 的 OpenAI 相容端點。"
         ),
     },
     "AWS_BEARER_TOKEN_BEDROCK": {
-        "label": "Amazon Bedrock API Keys",
+        "label": "Amazon Bedrock API 金鑰",
         "description": (
-            "Amazon Bedrock bearer API key for the region-specific Mantle "
-            "OpenAI-compatible endpoint."
+            "Amazon Bedrock Bearer API 金鑰，用於特定區域的 Mantle OpenAI 相容端點。"
         ),
     },
     "BEDROCK_BASE_URL": {
         "description": (
-            "Amazon Bedrock Mantle OpenAI base URL for the same region as the "
-            "API key and selected models."
+            "Amazon Bedrock Mantle OpenAI 基礎網址，區域需與 API 金鑰及所選模型相同。"
         ),
     },
     "HUGGINGFACE_API_KEY": {
-        "label": "Hugging Face API Keys",
+        "label": "Hugging Face API 金鑰",
         "description": (
-            "Hugging Face token with Inference Providers permission; also used "
-            "for local Whisper model downloads when voice notes need gated models."
+            "具備 Inference Providers 權限的 Hugging Face 權杖；語音訊息需要受限模型時，也用於下載本機 Whisper 模型。"
         ),
     },
     "COHERE_API_KEY": {
-        "label": "Cohere API Keys",
-        "description": "Cohere API key for the OpenAI-compatible Compatibility API.",
+        "label": "Cohere API 金鑰",
+        "description": "Cohere API 金鑰，用於 OpenAI 相容的 Compatibility API。",
     },
     "ZAI_API_KEY": {
-        "label": "Z.ai API Keys",
+        "label": "Z.ai API 金鑰",
         "description": (
-            "Shared Z.ai key for Coding Plan (zai/...) and the general API "
-            "(zai_api/...). The selected model prefix chooses Coding Plan quota "
-            "or pay-as-you-go balance."
+            "Coding Plan（zai/...）與一般 API（zai_api/...）共用的 Z.ai 金鑰。所選模型的前綴決定使用 Coding Plan 額度或隨用隨付餘額。"
         ),
     },
     "FIREWORKS_API_KEY": {
-        "label": "Fireworks API Keys",
-        "description": "Fireworks AI inference API key.",
+        "label": "Fireworks API 金鑰",
+        "description": "Fireworks AI 推論 API 金鑰。",
     },
     "NOVITA_API_KEY": {
-        "label": "Novita AI API Keys",
+        "label": "Novita AI API 金鑰",
         "description": (
-            "Novita AI OpenAI-compatible API key (create at "
-            "[novita.ai/settings/key-management](https://novita.ai/settings/key-management))."
+            "Novita AI 的 OpenAI 相容 API 金鑰（在 [novita.ai/settings/key-management](https://novita.ai/settings/key-management) 建立）。"
         ),
     },
     "MINIMAX_API_KEY": {
-        "label": "MiniMax API Keys",
+        "label": "MiniMax API 金鑰",
         "description": (
-            "MiniMax API key for the OpenAI-compatible Chat Completions API at "
-            "free_claude_code.api.minimax.io/v1."
+            "MiniMax API 金鑰，用於 free_claude_code.api.minimax.io/v1 的 OpenAI 相容 Chat Completions API。"
         ),
     },
     "KIMI_CODE_API_KEY": {
-        "label": "Kimi Code API Keys",
+        "label": "Kimi Code API 金鑰",
         "description": (
-            "Personal Kimi Code subscription key from kimi.com/code/console; "
-            "separate from KIMI_API_KEY credits on the Kimi API platform."
+            "來自 kimi.com/code/console 的個人 Kimi Code 訂閱金鑰；與 Kimi API 平台上的 KIMI_API_KEY 點數分開。"
         ),
     },
     "CLOUDFLARE_API_TOKEN": {
-        "label": "Cloudflare API Tokens",
+        "label": "Cloudflare API 權杖",
         "description": (
-            "Cloudflare API token for account-scoped AI REST requests. "
-            "Use with CLOUDFLARE_ACCOUNT_ID."
+            "用於帳戶範圍 AI REST 請求的 Cloudflare API 權杖，需搭配 CLOUDFLARE_ACCOUNT_ID 使用。"
         ),
     },
     "GEMINI_API_KEY": {
-        "label": "Gemini API Keys",
+        "label": "Gemini API 金鑰",
         "description": (
-            "Google AI Studio Gemini API key (Google AI Studio / Gemini API "
-            "[OpenAI-compatible](https://ai.google.dev/gemini-api/docs/openai)); "
-            "free tier has per-model rate limits and data may be used for improvement "
-            "outside the UK/CH/EEA/EU."
+            "Google AI Studio Gemini API 金鑰（Google AI Studio / Gemini API [OpenAI 相容](https://ai.google.dev/gemini-api/docs/openai)）；免費方案有各模型的速率限制，且在英國/瑞士/歐洲經濟區/歐盟以外地區，資料可能被用於改進服務。"
         ),
     },
     "GROQ_API_KEY": {
-        "label": "Groq API Keys",
+        "label": "Groq API 金鑰",
         "description": (
-            "GroqCloud OpenAI-compatible API key ([console.groq.com/keys]("
-            "https://console.groq.com/keys)); see Groq "
-            "[OpenAI compatibility docs](https://console.groq.com/docs/openai)."
+            "GroqCloud 的 OpenAI 相容 API 金鑰（[console.groq.com/keys](https://console.groq.com/keys)）；請參考 Groq [OpenAI 相容性文件](https://console.groq.com/docs/openai)。"
         ),
     },
     "CLINE_API_KEY": {
-        "label": "Cline API Keys",
+        "label": "Cline API 金鑰",
         "description": (
-            "Subscribe to ClinePass, then create a programmatic API key under "
-            "Settings > API Keys at app.cline.bot. This is not the Cline CLI's "
-            "managed account token."
+            "先訂閱 ClinePass，再到 app.cline.bot 的 Settings > API Keys 建立程式用 API 金鑰。這不是 Cline CLI 的受管帳號權杖。"
         ),
     },
     "XAI_API_KEY": {
-        "label": "xAI API Keys",
-        "description": (
-            "xAI OpenAI-compatible API key for Grok chat and image-understanding "
-            "models."
-        ),
+        "label": "xAI API 金鑰",
+        "description": ("xAI 的 OpenAI 相容 API 金鑰，用於 Grok 聊天與圖片理解模型。"),
     },
     "ALIBABA_CLOUD_API_KEY": {
         "description": (
-            "Alibaba Cloud Model Studio pay-as-you-go API key. Use a key from "
-            "the same region as the base URL."
+            "阿里雲 Model Studio 隨用隨付 API 金鑰。請使用與基礎網址相同區域的金鑰。"
         ),
     },
     "ALIBABA_CLOUD_BASE_URL": {
         "description": (
-            "Optional Model Studio OpenAI-compatible base URL ending in "
-            "/compatible-mode/v1. Defaults to Singapore. Set your regional "
-            "or workspace URL when using a key from another region."
+            "選填，以 /compatible-mode/v1 結尾的 Model Studio OpenAI 相容基礎網址。預設為新加坡；使用其他區域的金鑰時，請設定對應的區域或工作區網址。"
         ),
     },
     "QWENCLOUD_API_KEY": {
-        "label": "QwenCloud Token Plan API Keys",
+        "label": "QwenCloud Token Plan API 金鑰",
         "description": (
-            "Dedicated QwenCloud Token Plan key (sk-sp-...). Token Plan, Coding "
-            "Plan, and pay-as-you-go keys use separate endpoints and cannot be "
-            "mixed."
+            "專用的 QwenCloud Token Plan 金鑰（sk-sp-...）。Token Plan、Coding Plan 與隨用隨付金鑰使用不同端點，不能混用。"
         ),
     },
     "QWENCLOUD_CODING_API_KEY": {
-        "label": "QwenCloud Coding Plan API Keys",
+        "label": "QwenCloud Coding Plan API 金鑰",
         "description": (
-            "Dedicated QwenCloud Coding Plan key (sk-sp-...) for personal, "
-            "interactive coding-agent use. Token Plan, Coding Plan, and "
-            "pay-as-you-go keys use separate endpoints and cannot be mixed."
+            "專用的 QwenCloud Coding Plan 金鑰（sk-sp-...），供個人互動式程式碼代理使用。Token Plan、Coding Plan 與隨用隨付金鑰使用不同端點，不能混用。"
         ),
     },
     "TOGETHER_API_KEY": {
-        "label": "Together AI API Keys",
+        "label": "Together AI API 金鑰",
         "description": (
-            "Together AI OpenAI-compatible API key for serverless and dedicated "
-            "chat models."
+            "Together AI 的 OpenAI 相容 API 金鑰，用於無伺服器與專用聊天模型。"
         ),
     },
     "DEEPINFRA_API_KEY": {
-        "label": "DeepInfra API Keys",
-        "description": (
-            "DeepInfra API key for OpenAI-compatible chat and reasoning models."
-        ),
+        "label": "DeepInfra API 金鑰",
+        "description": ("DeepInfra API 金鑰，用於 OpenAI 相容的聊天與推理模型。"),
     },
     "SILICONFLOW_API_KEY": {
-        "label": "SiliconFlow API Keys",
+        "label": "SiliconFlow API 金鑰",
         "description": (
-            "SiliconFlow API key for OpenAI-compatible chat, reasoning, and "
-            "vision models."
+            "SiliconFlow API 金鑰，用於 OpenAI 相容的聊天、推理與視覺模型。"
         ),
     },
     "NEBIUS_API_KEY": {
-        "label": "Nebius Token Factory API Keys",
+        "label": "Nebius Token Factory API 金鑰",
         "description": (
-            "Nebius Token Factory API key for OpenAI-compatible chat, reasoning, "
-            "and tool-capable models."
+            "Nebius Token Factory API 金鑰，用於 OpenAI 相容的聊天、推理與支援工具的模型。"
         ),
     },
     "OPPER_API_KEY": {
-        "label": "Opper API Keys",
+        "label": "Opper API 金鑰",
         "description": (
-            "Opper gateway key for OpenAI-compatible chat, reasoning and "
-            "tool-capable models across its EU-hosted model pools."
+            "Opper 閘道金鑰，用於其歐盟託管模型池中 OpenAI 相容的聊天、推理與支援工具的模型。"
         ),
     },
     "SCW_SECRET_KEY": {
-        "label": "Scaleway API Keys",
+        "label": "Scaleway API 金鑰",
         "description": (
-            "Scaleway Generative APIs secret key for OpenAI-compatible chat and "
-            "tool-capable models."
+            "Scaleway Generative APIs 私密金鑰，用於 OpenAI 相容的聊天與支援工具的模型。"
         ),
     },
     "CHUTES_API_KEY": {
-        "label": "Chutes API Keys",
+        "label": "Chutes API 金鑰",
         "description": (
-            "Chutes API key for OpenAI-compatible chat, reasoning, and "
-            "tool-capable models."
+            "Chutes API 金鑰，用於 OpenAI 相容的聊天、推理與支援工具的模型。"
         ),
     },
     "FEATHERLESS_API_KEY": {
-        "label": "Featherless AI API Keys",
+        "label": "Featherless AI API 金鑰",
         "description": (
-            "Featherless AI API key for plan-available OpenAI-compatible chat, "
-            "reasoning, and tool-capable models."
+            "Featherless AI API 金鑰，用於方案內可用的 OpenAI 相容聊天、推理與支援工具的模型。"
         ),
     },
     "SAMBANOVA_API_KEY": {
-        "label": "SambaNova API Keys",
+        "label": "SambaNova API 金鑰",
         "description": (
-            "SambaNova Cloud OpenAI-compatible API key (create at "
-            "[cloud.sambanova.ai/apis](https://cloud.sambanova.ai/apis))."
+            "SambaNova Cloud 的 OpenAI 相容 API 金鑰（在 [cloud.sambanova.ai/apis](https://cloud.sambanova.ai/apis) 建立）。"
         ),
     },
     "CEREBRAS_API_KEY": {
-        "label": "Cerebras API Keys",
+        "label": "Cerebras API 金鑰",
         "description": (
-            "Cerebras Inference API key (create in [Cloud Console](https://cloud.cerebras.ai)); "
-            "see [Quickstart](https://inference-docs.cerebras.ai/quickstart) and "
-            "[OpenAI compatibility](https://inference-docs.cerebras.ai/resources/openai)."
+            "Cerebras Inference API 金鑰（在 [Cloud Console](https://cloud.cerebras.ai) 建立）；請參考[快速入門](https://inference-docs.cerebras.ai/quickstart)與 [OpenAI 相容性](https://inference-docs.cerebras.ai/resources/openai)。"
         ),
     },
     "OLLAMA_API_KEY": {
         "description": (
-            "Ollama API key for direct OpenAI-compatible Cloud access at ollama.com/v1."
+            "Ollama API 金鑰，用於直接存取 ollama.com/v1 的 OpenAI 相容雲端服務。"
         ),
     },
     "TOKENROUTER_API_KEY": {
-        "label": "TokenRouter API Keys",
+        "label": "TokenRouter API 金鑰",
         "description": (
-            "TokenRouter OpenAI-compatible gateway API key for api.tokenrouter.com/v1."
+            "TokenRouter 的 OpenAI 相容閘道 API 金鑰，用於 api.tokenrouter.com/v1。"
         ),
     },
     "NARAROUTE_API_KEY": {
-        "label": "NaraRoute API Keys",
+        "label": "NaraRoute API 金鑰",
         "description": (
-            "NaraRoute OpenAI-compatible gateway API key for router.bynara.id/v1. "
-            "Keys begin with sk-nry-; create one at router.bynara.id/keys."
+            "NaraRoute 的 OpenAI 相容閘道 API 金鑰，用於 router.bynara.id/v1。金鑰以 sk-nry- 開頭，可在 router.bynara.id/keys 建立。"
         ),
     },
     "LIGHTNING_API_KEY": {
-        "label": "Lightning AI API Keys",
+        "label": "Lightning AI API 金鑰",
         "description": (
-            "Lightning AI Model APIs key for the OpenAI-compatible endpoint at "
-            "lightning.ai/api/v1. Create one on lightning.ai under Model APIs."
+            "Lightning AI Model APIs 金鑰，用於 lightning.ai/api/v1 的 OpenAI 相容端點。可在 lightning.ai 的 Model APIs 建立。"
         ),
     },
     "ORCAROUTER_API_KEY": {
-        "label": "OrcaRouter API Keys",
+        "label": "OrcaRouter API 金鑰",
         "description": (
-            "OrcaRouter OpenAI-compatible multi-provider gateway API key for "
-            "api.orcarouter.ai/v1. Keys begin with sk-orca-; create one at "
-            "www.orcarouter.ai/console."
+            "OrcaRouter 的 OpenAI 相容多供應商閘道 API 金鑰，用於 api.orcarouter.ai/v1。金鑰以 sk-orca- 開頭，可在 www.orcarouter.ai/console 建立。"
         ),
     },
     "ATLASCLOUD_API_KEY": {
-        "label": "Atlas Cloud API Keys",
+        "label": "Atlas Cloud API 金鑰",
         "description": (
-            "Atlas Cloud OpenAI-compatible multi-provider gateway API key for "
-            "api.atlascloud.ai/v1; create one at console.atlascloud.ai/api-keys."
+            "Atlas Cloud 的 OpenAI 相容多供應商閘道 API 金鑰，用於 api.atlascloud.ai/v1；可在 console.atlascloud.ai/api-keys 建立。"
         ),
     },
     "XKIRO_API_KEY": {
-        "label": "xKiro API Keys",
+        "label": "xKiro API 金鑰",
         "description": (
-            "xKiro API key for api.xkiro.com/v1. "
-            "Create one at xkiro.com/dashboard/api/keys."
+            "xKiro API 金鑰，用於 api.xkiro.com/v1。可在 xkiro.com/dashboard/api/keys 建立。"
         ),
     },
     "AGNES_API_KEY": {
-        "label": "Agnes AI API Keys",
+        "label": "Agnes AI API 金鑰",
         "description": (
-            "Agnes AI OpenAI-compatible API key for apihub.agnes-ai.com/v1."
+            "Agnes AI 的 OpenAI 相容 API 金鑰，用於 apihub.agnes-ai.com/v1。"
         ),
     },
     "ZENMUX_API_KEY": {
-        "label": "ZenMux API Keys",
+        "label": "ZenMux API 金鑰",
         "description": (
-            "ZenMux OpenAI-compatible gateway API key for zenmux.ai/api/v1. "
-            "Create one at zenmux.ai/platform/pay-as-you-go."
+            "ZenMux 的 OpenAI 相容閘道 API 金鑰，用於 zenmux.ai/api/v1。可在 zenmux.ai/platform/pay-as-you-go 建立。"
         ),
     },
     "WANDB_API_KEY": {
-        "label": "W&B Inference API Keys",
+        "label": "W&B Inference API 金鑰",
         "description": (
-            "W&B API key for Serverless Inference at api.inference.wandb.ai/v1. "
-            "Create one in [W&B User Settings](https://wandb.ai/settings)."
+            "W&B API 金鑰，用於 api.inference.wandb.ai/v1 的無伺服器推論。可在 [W&B 使用者設定](https://wandb.ai/settings) 建立。"
         ),
     },
     "EXPLABS_API_KEY": {
-        "label": "Experiential Labs API Keys",
+        "label": "Experiential Labs API 金鑰",
         "description": (
-            "Experiential Labs OpenAI-compatible gateway API key for "
-            "api.experientiallabs.ai/v1. Keys look like xpl_ followed by 40 "
-            "hex characters; mint one at platform.experientiallabs.ai/settings/api-keys."
+            "Experiential Labs 的 OpenAI 相容閘道 API 金鑰，用於 api.experientiallabs.ai/v1。金鑰格式為 xpl_ 加上 40 個十六進位字元，可在 platform.experientiallabs.ai/settings/api-keys 建立。"
         ),
     },
     "CHEAPER_INFERENCE_API_KEY": {
-        "label": "Cheaper Inference API Keys",
+        "label": "Cheaper Inference API 金鑰",
         "description": (
-            "Cheaper Inference OpenAI-compatible gateway API key for "
-            "api.cheaperinference.com/v1. "
-            "Keys start with ci_live_; create one at cheaperinference.com/signup."
+            "Cheaper Inference 的 OpenAI 相容閘道 API 金鑰，用於 api.cheaperinference.com/v1。金鑰以 ci_live_ 開頭，可在 cheaperinference.com/signup 建立。"
         ),
     },
 }
@@ -387,7 +331,7 @@ def _credential_field_specs() -> tuple[ConfigFieldSpec, ...]:
             _with_override(
                 ConfigFieldSpec(
                     key=descriptor.credential_env,
-                    label=f"{descriptor.display_name} API Keys",
+                    label=f"{descriptor.display_name} API 金鑰",
                     section_id="providers",
                     field_type="api_key_list",
                     provider_ids=tuple(
@@ -411,7 +355,7 @@ def _base_url_field_specs() -> tuple[ConfigFieldSpec, ...]:
             _with_override(
                 ConfigFieldSpec(
                     key=descriptor.base_url_env,
-                    label=f"{descriptor.display_name} Base URL",
+                    label=f"{descriptor.display_name} 基礎網址",
                     section_id="providers",
                     provider_ids=(descriptor.provider_id,),
                 )
@@ -429,8 +373,8 @@ def _proxy_field_specs() -> tuple[ConfigFieldSpec, ...]:
             _with_override(
                 ConfigFieldSpec(
                     key=descriptor.proxy_env,
-                    label=f"{descriptor.display_name} Proxy",
-                    description="Optional network proxy. Leave blank unless you use one",
+                    label=f"{descriptor.display_name} 代理伺服器",
+                    description="選填的網路代理伺服器。沒有使用就留空",
                     section_id="providers",
                     field_type="secret",
                     provider_ids=(descriptor.provider_id,),

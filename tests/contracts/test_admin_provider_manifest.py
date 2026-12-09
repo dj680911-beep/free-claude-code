@@ -36,7 +36,7 @@ def test_openai_proxy_override_applies_to_catalog_proxy_field() -> None:
     entry = FIELD_BY_KEY["OPENAI_PROXY"]
 
     assert entry.restart_required is True
-    assert "restarts FCC" in entry.description
+    assert "重新啟動 FCC" in entry.description
 
 
 def test_provider_catalog_display_names_are_admin_status_source() -> None:
@@ -83,10 +83,10 @@ def test_vertex_project_and_location_are_admin_provider_fields() -> None:
 def test_qwencloud_coding_key_is_a_distinct_admin_provider_field() -> None:
     entry = FIELD_BY_KEY["QWENCLOUD_CODING_API_KEY"]
 
-    assert entry.label == "QwenCloud Coding Plan API Keys"
+    assert entry.label == "QwenCloud Coding Plan API 金鑰"
     assert entry.section_id == "providers"
     assert entry.secret is True
-    assert "separate endpoints" in entry.description
+    assert "不同端點" in entry.description
 
 
 def test_cline_pass_admin_fields_use_programmatic_key_and_fixed_endpoint() -> None:
@@ -102,12 +102,12 @@ def test_cline_pass_admin_fields_use_programmatic_key_and_fixed_endpoint() -> No
         if item["provider_id"] == "cline_pass"
     )
 
-    assert key.label == "Cline API Keys"
+    assert key.label == "Cline API 金鑰"
     assert key.section_id == "providers"
     assert key.secret is True
-    assert "Subscribe to ClinePass" in key.description
+    assert "訂閱 ClinePass" in key.description
     assert "Settings > API Keys" in key.description
-    assert "not the Cline CLI's managed account token" in key.description
+    assert "不是 Cline CLI 的受管帳號權杖" in key.description
     assert proxy.secret is True
     assert "CLINE_BASE_URL" not in FIELD_BY_KEY
     assert status["display_name"] == "ClinePass"
@@ -127,7 +127,7 @@ def test_zai_shared_key_configures_both_distinct_provider_surfaces() -> None:
 
     assert sum(field.key == "ZAI_API_KEY" for field in FIELDS) == 1
     assert "Coding Plan" in entry.description
-    assert "pay-as-you-go" in entry.description
+    assert "隨用隨付" in entry.description
     assert statuses["zai"]["display_name"] == "Z.ai Coding Plan"
     assert statuses["zai"]["status"] == "configured"
     assert statuses["zai_api"]["display_name"] == "Z.ai API"
@@ -147,7 +147,7 @@ def test_vertex_admin_status_uses_project_configuration_not_an_api_key() -> None
         return next(status for status in statuses if status["provider_id"] == "vertex")
 
     assert vertex_status("")["status"] == "missing_config"
-    assert vertex_status("")["label"] == "Missing configuration"
+    assert vertex_status("")["label"] == "缺少設定"
     assert vertex_status("")["configuration_keys"] == ["VERTEX_PROJECT_ID"]
     assert vertex_status("")["missing_configuration_keys"] == ["VERTEX_PROJECT_ID"]
     assert vertex_status("vertex-project")["status"] == "configured"
@@ -172,11 +172,11 @@ def test_azure_openai_admin_status_distinguishes_key_and_url() -> None:
         "https://resource.openai.azure.com/openai/v1/",
     )
     assert missing_key["status"] == "missing_key"
-    assert missing_key["label"] == "Missing key"
+    assert missing_key["label"] == "缺少金鑰"
 
     missing_url = azure_status("azure-key", "")
     assert missing_url["status"] == "missing_config"
-    assert missing_url["label"] == "Missing configuration"
+    assert missing_url["label"] == "缺少設定"
     assert missing_url["configuration_keys"] == [
         "AZURE_OPENAI_API_KEY",
         "AZURE_OPENAI_BASE_URL",

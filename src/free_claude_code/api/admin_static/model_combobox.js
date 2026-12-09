@@ -34,7 +34,7 @@
       this.toggle.type = "button";
       this.toggle.className = "model-combobox-toggle";
       this.toggle.disabled = input.disabled;
-      this.toggle.setAttribute("aria-label", `Show ${label} options`);
+      this.toggle.setAttribute("aria-label", `顯示 ${label} 選項`);
 
       input.setAttribute("role", "combobox");
       input.setAttribute("aria-autocomplete", "list");
